@@ -19,8 +19,10 @@
   inset: 0;
   z-index: 5000;
   pointer-events: none;
-  /* safety net: if the script never runs, the splash still gets out of the way */
-  animation: intro-gone 0s linear 2.5s forwards;
+  /* safety net: if the script never runs, the splash still gets out of the way.
+     opacity (not visibility) so the browser can run it on the compositor; the
+     splash already ignores the mouse (pointer-events: none) */
+  animation: intro-gone 0.01s linear 2.5s forwards;
 }
 
 .intro-backdrop {
@@ -40,15 +42,17 @@
   /* fixed ratio so the flight knows where it starts before the png even loads */
   aspect-ratio: 405 / 353;
   transform: translate(-50%, -50%);
+  /* same shadow as the header logo (#logo), so the hand-off doesn't pop */
+  filter: drop-shadow(0 6px 9px rgba(0, 0, 0, 0.55));
 }
 
 @keyframes intro-fade {
-  from { opacity: 1; visibility: visible; }
-  to { opacity: 0; visibility: hidden; }
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
 @keyframes intro-gone {
-  to { visibility: hidden; }
+  to { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -69,11 +73,18 @@
 
 .hero + .home-page { transform: none; }
 
+/* pages that use this layout without the home video (sponsor, media,
+   branding, 404) get the same top room and centered titles as the team and
+   robots pages, so the title isn't hidden behind the hanging logo */
+.home-page:not(.hero + .home-page) { padding-top: 1.75rem; }
+.home-page:not(.hero + .home-page) h1 { text-align: center; }
+
 /* ---------- good ol' headings: big ROBO.woff2 text, cool fluid sizing for funny ---------- */
 .home-page h1,
 .hero-text h1,
 .link-card h2 {
   font-family: var(--font-display);
+  text-transform: uppercase;
 }
 
 .home-page h1 {
@@ -104,7 +115,12 @@
 .hero.is-video {
   position: relative;
   width: 100%;
-  min-height: clamp(360px, 68vh, 720px);
+  /* wide screens: tall, but stops short enough that the WELCOME title and
+     its green line still show at the bottom of the first screen.
+     90px = where the hero starts (marquee + bar), 230px = that plus the
+     ~115px down to the green line and a small gap */
+  min-height: max(360px, calc(100vh - 230px));
+  min-height: max(360px, calc(100svh - 230px));
   background: #000;
   display: flex;
   flex-direction: column;
@@ -124,8 +140,7 @@
 }
 
 /* the team photo stand-in for the hero: hidden while the video is alive, and
-   only swapped in (by the script at the bottom of index.html) when webm AND mp4
-   both fail. sits under .hero-overlay so the text stays readable either way. */
+   only swapped in (by home.js) when every video source fails. sits under .hero-overlay so the text stays readable either way. */
 .hero-fallback {
   position: absolute;
   inset: 0;
@@ -143,6 +158,54 @@
   position: absolute;
   inset: 0;
   background: rgba(0, 0, 0, 0.6);
+}
+
+/* phones and tablets (up to 1023px): an extra shadow that's darkest at the
+   bottom, behind the description and buttons, fading out toward the top.
+   black with transparency only. desktop keeps the plain overlay. */
+@media (max-width: 1023px) {
+  .hero.is-video::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.4) 35%, rgba(0, 0, 0, 0) 70%);
+  }
+}
+
+/* description, then the two buttons, fade in and rise 10px, then the "!"
+   pops in. home.js adds .hero-anim right away and .hero-in 0.5s later (while
+   the intro logo is still flying, so visitors can use the page almost
+   straight away). without JS or with reduced motion neither
+   class is added, so nothing is ever hidden. opacity/transform only, so the
+   video isn't held up. fill-mode "backwards" (not "both") so the buttons'
+   hover lift works again once the fade is over. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-anim:not(.hero-in) .hero-text p,
+  .hero-anim:not(.hero-in) .hero-actions .btn,
+  .hero-anim:not(.hero-in) .hero-bang { opacity: 0; }
+
+  .hero-in .hero-text p,
+  .hero-in .hero-actions .btn { animation: hero-rise 0.45s ease-out backwards; }
+  .hero-in .hero-actions .btn:nth-of-type(1) { animation-delay: 0.1s; }
+  .hero-in .hero-actions .btn:nth-of-type(2) { animation-delay: 0.2s; }
+  /* last: the "!" pops in next to LIGHT IT UP once the buttons are in */
+  .hero-in .hero-bang { animation: hero-pop 0.3s ease-out 0.55s backwards; }
+}
+
+@keyframes hero-pop {
+  from { opacity: 0; transform: translateY(6px) scale(0.4); }
+  to { opacity: 1; transform: none; }
+}
+
+/* the "!" is part of the title (screen readers read "LIGHT IT UP!"); an
+   inline-block so it can scale while it pops in */
+.hero-bang { display: inline-block; }
+
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
 }
 
 /* hero text/actions: above the overlay, anchored bottom-left */
@@ -185,6 +248,7 @@
 /* section subheads (branding/sponsorship page) */
 .home-page h2 {
   font-family: var(--font-display);
+  text-transform: uppercase;
   font-size: clamp(1.1rem, 1rem + 0.8vw, 1.35rem);
   color: var(--green);
   margin: 1.4rem 0 0.5rem;
@@ -202,9 +266,17 @@
   border-radius: var(--radius);
 }
 
+/* full column width (sponsor page team photo) */
+.page-photo--wide { margin-top: 1.2rem; }
+.page-photo--wide img { width: 100%; margin-bottom: 0; }
+
+/* sponsor packet button under the team photo */
+.packet-cta { margin: 1.2rem 0 0.5rem; }
+
 /* font samples (branding) */
 .font-sample {
   font-family: var(--font-display);
+  text-transform: uppercase;
   font-size: clamp(1rem, 0.95rem + 0.6vw, 1.3rem);
   text-align: center;
   letter-spacing: 0.5px;
@@ -236,18 +308,110 @@
 .swatch .hex {
   display: block;
   font-family: var(--font-display);
+  text-transform: uppercase;
   font-size: 0.95rem;
   padding: 0.5rem;
   background: var(--panel);
   color: var(--text);
 }
 
-.card {
+/* .card (the purple text box) lives in header.css so every page has it */
+
+/* ---------- Welcome: stats, topic cards ---------- */
+
+/* stats: 6 across on wide screens, 3 per row on tablets, 2 per row on phones.
+   each stat is a small panel like the cards and a size container, so the big
+   number/word scales to always fit its card. */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+.stats li {
+  position: relative;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;  /* top-aligned, so numbers/labels line up across cards even if a label wraps */
+  gap: 0.2rem;
+  /* extra bottom room on every card so the pinned date note never touches
+     the label, and all cards stay the same height */
+  padding: 1rem 0.5rem 1.5rem;
   background: var(--panel);
   border: 2px solid var(--border);
   border-radius: var(--radius);
-  padding: clamp(1rem, 3vw, 1.35rem);
+  text-align: center;
+}
+.stats li { --num-size: min(clamp(1.8rem, 1.2rem + 1.9vw, 2.6rem), 30cqi); }
+.stat-num {
+  /* same-height line for every number/word, so all labels line up */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--num-size);
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  /* slightly bigger than before, but never wider than the card */
+  font-size: var(--num-size);
+  line-height: 1;
+  color: var(--green);
+}
+/* "LIMITLESS" is much wider than the numbers, so it scales to the card */
+.stat-num--word { font-size: min(var(--num-size), 16cqi); }
+.stat-label {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+/* subtle date note pinned to the bottom of its card, so the number and label
+   stay lined up with the other cards (e.g. "as of 11/25/26" on matches won) */
+.stat-note {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.3rem;
+  font-size: 0.68rem;
+  color: var(--muted);
+  opacity: 0.55;
+}
+
+@media (max-width: 1000px) {
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+}
+
+/* stat cards fade in one after another, left to right, 200ms apart, when the
+   stats row scrolls into view (home.js adds .is-in to .stats) */
+.reveal-on .stats-stagger > li {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+.reveal-on .stats-stagger.is-in > li { opacity: 1; transform: none; }
+.reveal-on .stats-stagger.is-in > li:nth-child(2) { transition-delay: 0.2s; }
+.reveal-on .stats-stagger.is-in > li:nth-child(3) { transition-delay: 0.4s; }
+.reveal-on .stats-stagger.is-in > li:nth-child(4) { transition-delay: 0.6s; }
+.reveal-on .stats-stagger.is-in > li:nth-child(5) { transition-delay: 0.8s; }
+.reveal-on .stats-stagger.is-in > li:nth-child(6) { transition-delay: 1s; }
+
+/* four topic cards: 2x2 on wide screens, stacked on phones */
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
   margin-top: 1.2rem;
+}
+.topic-grid .topic-card { margin: 0; }
+.home-page .topic-card h2 { margin: 0 0 0.45rem; }
+.topic-card p { margin: 0; }
+
+@media (max-width: 760px) {
+  .topic-grid { grid-template-columns: 1fr; }
 }
 
 .quote {
@@ -256,6 +420,153 @@
   padding-left: 0.75rem;
   border-left: 3px solid var(--green);
   color: var(--muted);
+}
+
+/* ---------- Competition logo carousel ----------
+   never three at once: wide screens show all four in a row, medium screens
+   two at a time with arrows (swipe works too), phones a 2x2 grid of all four.
+   tiles are fixed squares so every layout lines up. */
+.logo-carousel {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.carousel-track {
+  --per-view: 4;
+  --gap: 0.85rem;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+}
+
+.carousel-track > li {
+  flex: 0 0 calc((100% - (var(--per-view) - 1) * var(--gap)) / var(--per-view));
+  scroll-snap-align: start;
+}
+
+@media (max-width: 760px) { .carousel-track { --per-view: 2; } }
+/* phones: all four in a 2x2 grid of equal squares (no scrolling, so home.js
+   hides the arrows) */
+@media (max-width: 480px) {
+  .carousel-track {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+  .carousel-track > li { min-width: 0; }
+}
+
+/* very small phones: tighten the card so the FIRST logo stays at or above its
+   60px minimum height (its clear space is built into the file) */
+@media (max-width: 360px) {
+  .carousel-track { --gap: 0.4rem; }
+  .link-card:has(.logo-carousel) { padding: 0.6rem; }
+}
+
+.home-page a.logo-tile,
+.home-page a.logo-tile:hover {
+  display: block;
+  background: transparent;
+  color: var(--text);
+  text-decoration: none;
+}
+
+/* square, transparent tiles, sized in cqi (% of the tile's width; the tile
+   is the container):
+   - FIRST (--solo): no name; its image fills the square, so its logo sits in
+     the middle of the tile, level with the arrow buttons. its required clear
+     space is built into the file.
+   - labeled tiles: the logo (52% tall, same as FIRST's) and its name in ROBO
+     are centered together as one block, so each block sits in the middle of
+     its tile just like FIRST. */
+.logo-tile { container-type: inline-size; }
+
+/* keyboard ring drawn INSIDE the tile: the scrolling strip cuts off anything
+   drawn outside it, which used to hide the ring completely */
+.home-page a.logo-tile:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: -3px;
+  border-radius: var(--radius);
+}
+
+.logo-tile-art {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5cqi;
+  aspect-ratio: 1 / 1;
+}
+
+/* logos sit still: FIRST's brand rules forbid animating its logo, so none
+   of them grow on hover (kept the same for all so they match) */
+.logo-tile-art img {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: 52cqi;
+  object-fit: contain;
+}
+
+.logo-tile-name {
+  display: block;
+  width: 100%;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  font-size: 10cqi;
+  line-height: 1.05;
+  letter-spacing: 0.5px;
+  color: var(--text);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.logo-tile-art--solo img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+
+/* round arrow buttons, same look as the menu's chips */
+.carousel-btn {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
+  border: 2px solid var(--green);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--green);
+  cursor: pointer;
+  transition: background 0.1s ease, color 0.1s ease, border-color 0.1s ease;
+}
+.carousel-btn[hidden] { display: none; }
+/* home.js moves the right arrow ahead of the strip so Tab reaches it first;
+   this keeps it drawn on the right */
+.carousel-next { order: 1; }
+.carousel-btn:hover,
+.carousel-btn:focus-visible {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #111111;
+}
+.carousel-btn:disabled { opacity: 0.35; cursor: default; }
+.carousel-btn:disabled:hover { background: transparent; border-color: var(--green); color: var(--green); }
+
+@media (prefers-reduced-motion: reduce) {
+  .carousel-track { scroll-behavior: auto; }
 }
 
 .link-grid {
@@ -270,10 +581,7 @@
   border: 2px solid var(--border);
   border-radius: var(--radius);
   padding: 1rem;
-  transition: border-color 0.1s ease;
 }
-
-.link-card:hover { border-color: var(--green); }
 
 .link-card h2 {
   font-size: clamp(1.05rem, 1rem + 0.4vw, 1.2rem);
@@ -293,21 +601,127 @@
   background: #000;
 }
 
-.deferred-embed--video .embed-load {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  min-height: 220px;
-  aspect-ratio: 16 / 9;
-  background: #000;
-  color: #fff;
-  border-color: var(--green);
+/* desktop (text and video side by side): once loaded, the Spotlight player
+   stretches to the full height of the purple text box next to it. the
+   column starts 1.2rem down to line up with the box's top margin. before it's
+   loaded, the "Load playlist" box stays centered like before. */
+@media (min-width: 821px) {
+  .split-media--fill {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    padding-top: 1.2rem; /* same as .card's margin-top */
+  }
+  .split-media--fill .deferred-embed--video {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .split-media--fill .deferred-embed--video iframe {
+    flex: 1;
+    height: auto;
+    aspect-ratio: auto;
+    min-height: 220px;
+  }
 }
 
-.embed-note {
-  margin: 0.5rem 0;
+/* phones: LED Spotlight episodes are Shorts, so once loaded the player is
+   vertical 9:16 and fills the full width of its box. it never gets taller
+   than the screen below the top bar; if 9:16 would be taller, it just gets
+   shorter (stays full width, ratio not kept). */
+@media (max-width: 640px) {
+  .deferred-embed--video iframe {
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    max-height: calc(100vh - var(--marquee-h) - var(--bar-h));
+    max-height: calc(100dvh - var(--marquee-h) - var(--bar-h));
+  }
+}
+
+/* ---------- click-to-load placeholders ----------
+   Same frame as the loaded iframe (3px green, --radius corners, same size) so
+   nothing jumps on click. The pill shape lives only on the small CTA inside. */
+.embed-load {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: 100%;
+  padding: 1.5rem;
+  border: 3px solid var(--green);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(39, 245, 37, 0.12), transparent 65%),
+    var(--page-bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  text-align: center;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+/* no min-height: the 16:9 box grows to fit its content on narrow screens */
+.deferred-embed--video .embed-load {
+  aspect-ratio: 16 / 9;
+}
+
+/* LED logo above the title. ".embed-load .embed-logo" so it beats
+   ".split-media img" (full width + green border) in the Spotlight column */
+.embed-load .embed-logo {
+  display: block;
+  flex-shrink: 0;
+  width: auto;
+  height: 56px;
+  margin: 0 0 0.2rem;
+  border: 0;
+  border-radius: 0;
+}
+
+.embed-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 2.4vw, 1.5rem);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.embed-sub {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: 0.95rem;
+}
+
+.embed-cta {
+  margin-top: 0.6rem;
+  pointer-events: none; /* the whole card is the button */
+}
+
+.embed-privacy {
+  color: var(--muted);
+  font-size: 0.875rem;
+  opacity: 0.85;
+}
+
+.embed-load:focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
+.embed-load:hover .embed-cta,
+.embed-load:focus-visible .embed-cta {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #111111;
+  transform: translateY(-2px);
+}
+.embed-load:active .embed-cta { transform: scale(0.97); }
+
+@media (max-width: 480px) {
+  .embed-load { padding: 1rem; gap: 0.35rem; }
+  .embed-sub { display: none; }
+  .embed-cta { margin-top: 0.35rem; }
+  .embed-load .embed-logo { height: 40px; margin-bottom: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .embed-load, .embed-load .embed-cta { transition: none; }
 }
 
 main i {
@@ -335,12 +749,34 @@ main i {
   filter: invert(1) hue-rotate(180deg);
 }
 
+/* dark like the (inverted) calendar it turns into, not white. kept short
+   until loaded so there isn't a big empty box on the page. */
 .deferred-embed--calendar .embed-load {
-  width: 100%;
-  height: clamp(420px, 70vh, 600px);
-  background: #fff;
-  color: #111;
-  border: 3px solid var(--green);
+  min-height: 200px;
+}
+
+/* loaded calendar / Facebook page, locked (embeds.js): one Tab stop with a ring and a hint;
+   Enter goes inside it */
+.embed-locked { position: relative; }
+.embed-locked:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 3px;
+  border-radius: var(--radius);
+}
+.embed-locked:focus-visible::after {
+  content: "Press Enter to use the " attr(data-lock);
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.45rem 1rem;
+  background: var(--green);
+  color: #111111;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  border-radius: 999px;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 /* ---------- footer, defined in header.css, so dont come here for that, if you read the document (that i havent made) you would know that ---------- */
@@ -352,8 +788,19 @@ main i {
   .hero-actions { justify-content: center; }
 }
 
+/* phones / small tablets: the hero fills everything from under the bar to
+   the bottom of the screen, with a small white down arrow as a scroll hint */
+@media (max-width: 760px) {
+  .hero.is-video {
+    /* starts right at the bar's bottom edge (the phone bar is shorter) */
+    margin-top: var(--bar-h);
+    min-height: calc(100vh - var(--marquee-h) - var(--bar-h));
+    min-height: calc(100svh - var(--marquee-h) - var(--bar-h));
+  }
+  .hero-text { padding-bottom: 3.75rem; } /* room for the arrow */
+}
+
 @media (max-width: 480px) {
-  .hero.is-video { min-height: 78vh; }
   .hero-actions { flex-direction: column; align-items: stretch; }
   .hero-actions a { text-align: center; }
 }
@@ -364,3 +811,315 @@ main i {
 }
 
 /* i hate the fact this code is so basic, but laid out very well enough that its decently easy to read. */
+
+/* ---------- easier reading & scrolling (home page) ---------- */
+/* keep lines a comfortable length on wide screens */
+.home-page p { max-width: 68ch; }
+/* ...but centered rows (buttons, notes) use the full width so they stay centered */
+.home-page p.center { max-width: none; }
+
+/* in-page links (like "Back to top") glide (instant for people who turn off motion) */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+/* sections fade in and rise a little the first time they scroll into view.
+   home.js adds .reveal-on to <html> only when JS runs and motion is allowed,
+   so without JS (or with reduced motion) everything is simply visible.
+   the Competition logos are never animated (FIRST's logo rules). */
+.reveal-on .reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.reveal-on .reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Awards: banner-style carousel ----------
+   same carousel as Competition (4 per view on wide screens, 2 per view with
+   arrows below 760px) but phones keep swiping 2 at a time instead of the
+   logo grid. each banner is a fixed 2:3 pennant with a V-notch bottom, and
+   all text inside is sized in cqi (% of the banner's width) so it scales.
+   these are our own illustrations (no FIRST logo, not official banners). */
+.carousel-track--banners > li {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+/* phones: banners use the full width (2 per view, swipe), with the arrow
+   buttons centered underneath instead of squeezing the banners from the sides */
+@media (max-width: 480px) {
+  .award-carousel {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0.75rem;
+  }
+  .carousel-track.carousel-track--banners {
+    flex: 1 0 100%;
+    order: -1;
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+}
+
+.award-banner {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;  /* content centered above the notch */
+  gap: 2.2cqi;
+  padding: 9cqi 7cqi 20cqi;
+  color: #ffffff;
+  text-align: center;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 88%, 0 100%);
+  box-shadow: inset 0 0 0 1.2cqi rgba(255, 255, 255, 0.28);
+}
+
+/* every banner is the same solid blue; the tag under it says which kind */
+.award-banner { background: #1f57c9; }
+
+.award-banner-logo {
+  display: block;
+  width: 34cqi;
+  height: auto;
+  margin-bottom: 1.5cqi;
+}
+
+.award-banner-year {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  font-size: 11cqi;
+  line-height: 1;
+  letter-spacing: 0.5px;
+}
+
+.award-banner-name {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-style: italic;
+  font-size: 9.5cqi;
+  line-height: 1.1;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.award-banner-person {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 7.5cqi;
+}
+
+.award-banner-event {
+  font-family: var(--font-body);
+  font-size: 6.5cqi;
+  line-height: 1.2;
+  opacity: 0.92;
+}
+
+/* tag under each banner: which kind of award it is */
+.award-kind {
+  display: inline-block;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  text-align: center;
+}
+.award-kind--blue { background: #1f57c9; color: #ffffff; }
+.award-kind--team { background: var(--panel); color: var(--text); border: 1px solid var(--border); }
+.award-kind--person { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+
+.award-note {
+  margin: 1rem 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* ---------- join banner: last block on the home page ----------
+   brand panel purple with soft diagonal stripes, green edge; text on the
+   left, buttons on the right; stacks and centers on phones */
+.join-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  margin: 0 0 1.5rem;
+  padding: clamp(1.25rem, 4vw, 2.25rem) clamp(1rem, 4vw, 2.5rem);
+  background:
+    repeating-linear-gradient(115deg, transparent 0 70px, rgba(0, 0, 0, 0.14) 70px 140px),
+    var(--panel);
+  border: 2px solid var(--green);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+.join-banner-text { flex: 1 1 360px; min-width: 0; }
+
+.home-page .join-banner h2 {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  border: 0;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem);
+  line-height: 1.1;
+  color: var(--text);
+  text-align: left;
+}
+
+.home-page .join-banner p { margin: 0; max-width: none; }
+.home-page .join-banner .join-banner-mail { margin-top: 0.75rem; font-weight: bold; }
+
+.join-banner-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+@media (max-width: 640px) {
+  .join-banner { justify-content: center; text-align: center; }
+  .home-page .join-banner h2 { text-align: center; }
+  .join-banner-actions { justify-content: center; width: 100%; }
+}
+
+/* ---------- calendar fundraiser (sponsor page) ---------- */
+.home-page .fundraiser > * + * { margin-top: 0.9rem; }
+.home-page .fundraiser p { max-width: none; }
+.home-page .fundraiser .fundraiser-kicker {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.home-page .fundraiser h2 {
+  margin-top: 0.2rem;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.1rem);
+  color: var(--green);
+}
+
+/* 12 days: 6 across, 3 on tablets, 2 on phones */
+.prize-grid {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+@media (max-width: 900px) { .prize-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .prize-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.prize-grid li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.7rem 0.4rem;
+  text-align: center;
+  background: var(--page-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.prize-day { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.prize-amount { font-family: var(--font-display); text-transform: uppercase; font-size: 1.6rem; line-height: 1.1; color: var(--text); }
+.prize-grid .prize-big .prize-amount { color: var(--green); }
+.prize-store { font-size: 0.85rem; color: var(--text); }
+
+.fundraiser-notes { padding-left: 1.2rem; }
+.fundraiser-notes li + li { margin-top: 0.3rem; }
+
+/* Cash App: their official QR (white dots on black) next to the text */
+.fundraiser-pay {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  padding: 1rem;
+  background: var(--page-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.home-page .fundraiser-pay .cashapp-qr {
+  flex: 0 0 auto;
+  width: 160px;
+  height: 160px;
+  margin: 0 auto;
+  padding: 12px;          /* black margin around the code so phones can read it */
+  background: #000000;
+  border: 0;
+  border-radius: var(--radius);
+}
+.fundraiser-pay-text { flex: 1 1 260px; min-width: 0; }
+.home-page .fundraiser h3 {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  font-size: 1.25rem;
+  color: var(--text);
+}
+.home-page .fundraiser-pay-text > * + * { margin-top: 0.6rem; }
+
+/* Facebook box: same panel as Cash App, a white "f" on a black square the
+   size of the QR code (matches the Cash App code) */
+.fb-tile {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 160px;
+  height: 160px;
+  margin: 0 auto;
+  background: #000000;
+  border-radius: var(--radius);
+}
+.home-page .fb-tile img { width: 96px; height: 96px; border: 0; filter: brightness(0) invert(1); }
+
+/* email box at the end of the fundraiser: the green-edged box from the Team
+   page's Fundraisers section, centered text, the email as a green pill */
+.email-box {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  background: var(--panel);
+  border: 2px solid var(--green);
+  border-radius: var(--radius);
+}
+.home-page .email-box p { margin: 0 auto; max-width: none; }
+.home-page .email-box p + p { margin-top: 0.75rem; }
+/* one line always: on narrow phones the pill's text and side padding shrink
+   a little instead of the pill spilling out of the box */
+.email-box .btn {
+  max-width: 100%;
+  white-space: nowrap;
+  font-size: min(1rem, 3.9vw);
+  padding-left: clamp(0.7rem, 3vw, 1.5rem);
+  padding-right: clamp(0.7rem, 3vw, 1.5rem);
+}
+@media (max-width: 480px) { .email-box { padding: 1.25rem 0.75rem; } }
+
+/* scroll hint arrow: phones only (hidden above 760px), decorative,
+   can't be clicked or focused */
+.hero-scroll-hint {
+  display: block;
+  position: absolute;
+  left: 50%;
+  bottom: 0.9rem;
+  z-index: 2;
+  width: 32px;
+  height: 32px;
+  margin-left: -16px;
+  color: #ffffff;
+  pointer-events: none;
+}
+.hero-scroll-hint svg { display: block; width: 100%; height: 100%; }
+@media (min-width: 761px) { .hero-scroll-hint { display: none; } }
+
+/* fundraiser boxes on phones: the pills (Cash App, Facebook) sit centered */
+@media (max-width: 640px) {
+  .home-page .fundraiser-pay-text p:last-child { text-align: center; }
+}

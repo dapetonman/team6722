@@ -9,6 +9,8 @@
 
   <!-- page styles (header.css first: fonts, tokens, bar, buttons) -->
   <link rel="stylesheet" href="css/header.css" />
+  <link rel="preload" href="../assets/font/ROBO.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../assets/font/roboto.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="css/index.css" />
 </head>
 
@@ -28,41 +30,36 @@
     <hr />
     <h1>Sponsor our team!</h1>
 
-    <!-- copy left photo right -->
-    <div class="split">
-      <div class="split-text">
-        <div class="card">
-          <p>
-            Supporting LED Robotics Team 6722 creates a powerful ripple effect that
-            extends far beyond the competition field. Your sponsorship directly
-            empowers our students to dive deep into real-world engineering
-            challenges, developing critical skills in robotics, programming, and
-            mechanical design through FIRST Robotics Competition
-            (FRC). But the impact reaches much further; our team serves as
-            a catalyst for STEM education in our community, inspiring younger
-            students through robotics demonstrations at local schools and community
-            events to help them pursue their dreams. Your investment helps provide the essential tools, materials, and
-            competition fees needed to keep our program running, while also
-            supporting our community outreach initiatives that spark interest in
-            technology and innovation. Through mentorship and hands-on experience,
-            our students develop not just technical expertise, but also vital
-            leadership, teamwork, and project management skills that prepare them
-            for future careers in STEM fields.
-          </p>
-          <i class="quote">- Ira Moes, Treasurer of LED Robotics</i>
-        </div>
-      </div>
-      <div class="split-media">
-        <picture>
-          <source type="image/webp" srcset="../images/team/FRC%202026%20Team-960.webp 960w, ../images/team/FRC%202026%20Team.webp 1920w" sizes="(max-width: 820px) 100vw, 50vw" />
-          <img src="../images/team/FRC 2026 Team.JPG" width="5356" height="2897" alt="LED Robotics Team 6722" />
-        </picture>
-      </div>
+    <!-- quote first, then the four cards (team photo + packet sit right above the sponsors) -->
+    <div class="card topic-card">
+      <h2>Why sponsor?</h2>
+      <p>
+        Supporting LED Robotics Team 6722 creates a powerful ripple effect that
+        extends far beyond the competition field.
+      </p>
+      <i class="quote">- Ira Moes, Treasurer of LED Robotics</i>
     </div>
 
-    <p class="center">
-      <a class="btn" href="../assets/LED%20Robotics%20Sponsorship%20Packet.pdf">View current sponsorship packet (PDF)</a>
-    </p>
+    <!-- what sponsorship does, in four short cards (same style and fade-in as
+         the home page: 2x2 on wide screens, stacked on phones) -->
+    <div class="topic-grid">
+      <div class="card topic-card" data-reveal>
+        <h2>Real-world engineering</h2>
+        <p>Your sponsorship directly empowers our students to dive deep into real-world engineering challenges, developing critical skills in robotics, programming, and mechanical design through <em>FIRST</em> Robotics Competition (FRC).</p>
+      </div>
+      <div class="card topic-card" data-reveal>
+        <h2>In our community</h2>
+        <p>But the impact reaches much further; our team serves as a catalyst for STEM education in our community, inspiring younger students through robotics demonstrations at local schools and community events to help them pursue their dreams.</p>
+      </div>
+      <div class="card topic-card" data-reveal>
+        <h2>Where it goes</h2>
+        <p>Your investment helps provide the essential tools, materials, and competition fees needed to keep our non-profit running, while also supporting our community outreach initiatives that spark interest in technology and innovation.</p>
+      </div>
+      <div class="card topic-card" data-reveal>
+        <h2>Skills for the future</h2>
+        <p>Through mentorship and hands-on experience, our students develop not just technical expertise, but also vital leadership, teamwork, and project management skills that prepare them for future careers in STEM fields.</p>
+      </div>
+    </div>
 
     <p>
       Questions? Email us at
@@ -72,26 +69,100 @@
 
     <section id="fundraisers" aria-labelledby="fundraisers-heading">
       <h1 id="fundraisers-heading">Fundraisers</h1>
-      <p>Fundraiser details will be added here soon. For questions, contact our team at
-        <a href="mailto:contact@team6722.com">contact@team6722.com</a>.
-      </p>
+
+      <!-- Calendar Prize Fundraiser (from the 2026 flyer). wording note: the
+           name stays "Calendar Prize Fundraiser"; everywhere else each one is a "ticket" -->
+      <div class="card fundraiser" data-reveal>
+        <p class="fundraiser-kicker">LED Robotics&rsquo; 5th annual</p>
+        <h2>Calendar Prize Fundraiser</h2>
+        <p>
+          Get one of our <strong>$20</strong> tickets and join our &ldquo;12 Days of Cheer.&rdquo;
+          Every ticket has its own number. Each day from <strong>December 7 to 18, 2026</strong>,
+          we pick one ticket number live on Facebook, and that ticket&rsquo;s owner gets the
+          day&rsquo;s gift card, worth $50 or more.
+        </p>
+        <ul class="prize-grid" aria-label="Daily gift cards">
+          <li class="prize-big"><span class="prize-day">Mon, Dec 7</span><span class="prize-amount">$100</span><span class="prize-store">Home Depot gift card</span></li>
+          <li><span class="prize-day">Tue, Dec 8</span><span class="prize-amount">$50</span><span class="prize-store">Target gift card</span></li>
+          <li><span class="prize-day">Wed, Dec 9</span><span class="prize-amount">$50</span><span class="prize-store">Aldi gift card</span></li>
+          <li><span class="prize-day">Thu, Dec 10</span><span class="prize-amount">$50</span><span class="prize-store">Amazon gift card</span></li>
+          <li><span class="prize-day">Fri, Dec 11</span><span class="prize-amount">$50</span><span class="prize-store">Wawa gift card</span></li>
+          <li><span class="prize-day">Sat, Dec 12</span><span class="prize-amount">$50</span><span class="prize-store">Outback gift card</span></li>
+          <li class="prize-big"><span class="prize-day">Sun, Dec 13</span><span class="prize-amount">$200</span><span class="prize-store">VISA gift card</span></li>
+          <li><span class="prize-day">Mon, Dec 14</span><span class="prize-amount">$50</span><span class="prize-store">Lowe&rsquo;s gift card</span></li>
+          <li><span class="prize-day">Tue, Dec 15</span><span class="prize-amount">$50</span><span class="prize-store">Kohl&rsquo;s gift card</span></li>
+          <li><span class="prize-day">Wed, Dec 16</span><span class="prize-amount">$50</span><span class="prize-store">Walmart gift card</span></li>
+          <li><span class="prize-day">Thu, Dec 17</span><span class="prize-amount">$50</span><span class="prize-store">Amazon gift card</span></li>
+          <li class="prize-big"><span class="prize-day">Fri, Dec 18</span><span class="prize-amount">$400</span><span class="prize-store">VISA gift card</span></li>
+        </ul>
+        <ul class="fundraiser-notes">
+          <li>A ticket that&rsquo;s already been picked stays in for every day after.</li>
+          <li>You don&rsquo;t need to watch live: we&rsquo;ll let you know by email or text.</li>
+          <li>Gift cards are mailed out by December 18, 2026.</li>
+          <li>Tickets must be ordered by <strong>Tuesday, December 1, 2026</strong>.</li>
+        </ul>
+
+        <!-- Cash App: official QR from Cash App (images/cashapp-qr.svg, $team6722) + button -->
+        <div class="fundraiser-pay">
+          <img class="cashapp-qr" loading="lazy" decoding="async" src="../images/cashapp-qr.svg" width="288" height="288" alt="Cash App QR code for $team6722" />
+          <div class="fundraiser-pay-text">
+            <h3>Pay with Cash App</h3>
+            <p>
+              Scan the code or use the button. When you buy a ticket with Cash App,
+              put the <strong>student&rsquo;s name</strong> in the message box when you send the money.
+            </p>
+            <p><a class="btn" href="https://cash.app/$team6722" target="_blank" rel="noopener">Cash App: $team6722</a></p>
+          </div>
+        </div>
+
+        <!-- Facebook: the daily picks are live on our page -->
+        <div class="fundraiser-pay fundraiser-fb">
+          <span class="fb-tile"><img loading="lazy" decoding="async" src="../images/social/facebook.svg" width="200" height="200" alt="Facebook logo" /></span>
+          <div class="fundraiser-pay-text">
+            <h3>Watch the picks on Facebook</h3>
+            <p>
+              Each day from December 7 to 18, we pick a ticket number live on our
+              Facebook page. Follow along there!
+            </p>
+            <p><a class="btn" href="https://www.facebook.com/ledrobotics6722/" target="_blank" rel="noopener">Facebook: ledrobotics6722</a></p>
+          </div>
+        </div>
+
+        <!-- email box: same green-edged box as the Team page's Fundraisers box -->
+        <div class="email-box">
+          <p>Questions? Want to know how to purchase one? Email us:</p>
+          <p><a class="btn" href="mailto:contact@team6722.com">contact@team6722.com</a></p>
+        </div>
+      </div>
     </section>
+
+    <!-- team photo and the sponsorship packet, right above the sponsors -->
+    <div class="page-photo page-photo--wide">
+      <picture>
+        <source type="image/webp" srcset="../images/team/FRC%202026%20Team-960.webp 960w, ../images/team/FRC%202026%20Team.webp 1920w" sizes="(max-width: 1100px) 100vw, 1060px" />
+        <img loading="lazy" decoding="async" src="../images/team/FRC 2026 Team.JPG" width="5356" height="2897" alt="LED Robotics Team 6722" />
+      </picture>
+    </div>
+
+    <p class="center packet-cta">
+      <a class="btn" href="../assets/LED%20Robotics%20Sponsorship%20Packet.pdf">View Sponsorship Packet</a>
+    </p>
 
     <!-- sponsors (logo tiers) -- shown ONLY on this page vs the last one, it looks ugly -->
     <section class="sponsors" aria-label="Sponsors">
       <h1>We love our sponsors!</h1>
       <p>Want to join them? Use the button above or email us.</p>
 
-      <div class="sponsor-tier sponsor-tier--ultimate">
+      <div class="sponsor-tier sponsor-tier--ultimate" data-reveal>
         <h3>Ultimate sponsor</h3>
         <ul class="sponsor-grid sponsor-grid--ultimate">
           <li><a href="https://www.alro.com/" target="_blank" rel="noopener">
-            <img loading="lazy" decoding="async" src="../images/sponsors/ALRO.png" alt="Alro Steel" />
+            <picture><source type="image/webp" srcset="../images/sponsors/ALRO.webp" /><img loading="lazy" decoding="async" src="../images/sponsors/ALRO.png" width="447" height="447" alt="Alro Steel" /></picture>
           </a></li>
         </ul>
       </div>
 
-      <div class="sponsor-tier sponsor-tier--platinum">
+      <div class="sponsor-tier sponsor-tier--platinum" data-reveal>
         <h3>Platinum sponsors</h3>
         <ul class="sponsor-grid">
           <li><a href="https://wkths.pasco.k12.fl.us/" target="_blank" rel="noopener">
@@ -103,72 +174,61 @@
         </ul>
       </div>
 
-      <div class="sponsor-tier sponsor-tier--gold">
+      <div class="sponsor-tier sponsor-tier--gold" data-reveal>
         <h3>Gold sponsors</h3>
         <ul class="sponsor-grid">
           <li><a href="https://facts-eng.com/" target="_blank" rel="noopener">
-            <img loading="lazy" decoding="async" src="../images/sponsors/FACTS.png" alt="FACTS" />
+            <img loading="lazy" decoding="async" src="../images/sponsors/FACTS.png" width="500" height="336" alt="FACTS" />
           </a></li>
           <li><a href="https://www.pascoeducationfoundation.org/" target="_blank" rel="noopener">
-            <img loading="lazy" decoding="async" src="../images/sponsors/PascoEDU-New.png" alt="Pasco Education Foundation" />
+            <picture><source type="image/webp" srcset="../images/sponsors/PascoEDU-New.webp" /><img loading="lazy" decoding="async" src="../images/sponsors/PascoEDU-New.png" width="740" height="414" alt="Pasco Education Foundation" /></picture>
           </a></li>
         </ul>
       </div>
 
-      <div class="sponsor-tier sponsor-tier--silver">
+      <div class="sponsor-tier sponsor-tier--silver" data-reveal>
         <h3>Silver sponsors</h3>
         <ul class="sponsor-grid">
           <li><a href="https://www.solidworks.com/" target="_blank" rel="noopener">
-            <img loading="lazy" decoding="async" src="../images/sponsors/SDW.svg" alt="SOLIDWORKS" />
+            <img loading="lazy" decoding="async" src="../images/sponsors/SDW.svg" width="512" height="512" alt="SOLIDWORKS" />
           </a></li>
           <li><a href="https://thepartyalchemist.com/" target="_blank" rel="noopener">
-            <img loading="lazy" decoding="async" src="../images/sponsors/ThePartyAlc.png" alt="The Party Alchemist" />
+            <picture><source type="image/webp" srcset="../images/sponsors/ThePartyAlc.webp" /><img loading="lazy" decoding="async" src="../images/sponsors/ThePartyAlc.png" width="262" height="225" alt="The Party Alchemist" /></picture>
           </a></li>
         </ul>
       </div>
 
-      <div class="sponsor-tier sponsor-tier--bronze">
+      <div class="sponsor-tier sponsor-tier--bronze" data-reveal>
         <h3>Bronze sponsors</h3>
         <ul class="sponsor-grid sponsor-grid--single">
           <li><a href="https://bama-fl.org/" target="_blank" rel="noopener">
-            <img loading="lazy" decoding="async" src="../images/sponsors/BAMA.webp" alt="BAMA" />
+            <img loading="lazy" decoding="async" src="../images/sponsors/BAMA.webp" width="300" height="172" alt="BAMA" />
           </a></li>
         </ul>
       </div>
 
-      <div class="sponsor-tier sponsor-tier--led">
+      <div class="sponsor-tier sponsor-tier--led" data-reveal>
         <h3>LED sponsors</h3>
         <ul class="sponsor-grid">
-          <li><img loading="lazy" decoding="async" src="../images/sponsors/CPF.png" alt="CPF" /></li>
+          <li><img loading="lazy" decoding="async" src="../images/sponsors/CPF.png" width="154" height="111" alt="Custom Plastic Fabricators" /></li>
           <li><a href="https://lifespanservices.com/index.php/contact-us/" target="_blank" rel="noopener">
-            <img loading="lazy" decoding="async" src="../images/sponsors/Lifespan.png" alt="Lifespan" />
+            <img loading="lazy" decoding="async" src="../images/sponsors/Lifespan.png" width="200" height="200" alt="Lifespan" />
           </a></li>
           <li><a href="https://www.officedepot.com/" target="_blank" rel="noopener">
-            <img loading="lazy" decoding="async" src="../images/sponsors/Office Depot.png" alt="Office Depot" />
+            <img loading="lazy" decoding="async" src="../images/sponsors/Office Depot.png" width="300" height="127" alt="Office Depot" />
           </a></li>
         </ul>
       </div>
     </section>
 
-    <!-- footer -->
-        <div class="site-footer">
-      <p>&copy; LED Robotics Team 6722 &mdash; New Port Richey, FL.</p>
-      <p>
-        <a href="../index.html">Home</a> &middot;
-        <a href="team.html">Meet the team</a> &middot;
-        <a href="sponsorship.html">Sponsor us</a> &middot;
-        <a href="branding.html">Branding</a> &middot;
-        <a href="https://github.com/dapetonman/team6722" target="_blank" rel="noopener">View site source on GitHub</a> &middot;
-        <a href="https://forms.gle/s6RCjAgyzZ24tDhS7" target="_blank" rel="noopener">Website feedback</a> &middot;
-        <a href="https://www.firstinspires.org" target="_blank" rel="noopener">FIRST</a> &middot;
-        <a href="#top">Back to top</a>
-      </p>
-      <p class="site-credit">Website Made With Love By Preston Espinosa</p>
-    </div>
+    <!-- footer: built by footer.js (edit the footer there) -->
+    <div id="site-footer"></div>
 
   </main>
 
   <!-- Shared bar (marquee, logo, nav, socials) -->
-  <script src="../header.js?v=7"></script>
+  <script src="../header.js?v=19"></script>
+  <script src="../footer.js?v=2"></script>
+  <script src="../reveal.js?v=1"></script>
 </body>
 </html>

@@ -9,6 +9,8 @@
 
   <!-- Page styles (header.css first: fonts, tokens, bar, buttons) -->
   <link rel="stylesheet" href="../css/header.css" />
+  <link rel="preload" href="../../assets/font/ROBO.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../../assets/font/roboto.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="../css/robots.css" />
 </head>
 
@@ -25,10 +27,21 @@
 
     <hr />
     <p class="crumb"><a href="../robots.html">Our Robots</a> / Midnight (2019)</p>
-    <h1>Midnight, Our Robot for the 2019 Season</h1>
+    <h1 class="robot-title"><span>Midnight (2019)</span> <span>Destination: Deep Space | Robot</span></h1>
 
     <div class="robots-hero">
-      <picture><source type="image/webp" srcset="../../images/robots/Midnight.webp" /><img src="../../images/robots/Midnight.JPG" width="1986" height="1986" alt="Midnight, our 2019 robot" /></picture>
+      <img class="robots-hero-bg" src="../../images/robots/Midnight-320.webp" width="320" height="320" alt="" />
+      <picture><source type="image/webp" srcset="../../images/robots/Midnight-320.webp 320w, ../../images/robots/Midnight-480.webp 480w, ../../images/robots/Midnight.webp 1200w" sizes="(max-width: 760px) calc(100vw - 80px), 420px" /><img src="../../images/robots/Midnight.JPG" width="1986" height="1986" alt="Midnight, our 2019 robot" /></picture>
+      <div class="match-board">
+        <p class="match-season">2019 season &middot; Destination: Deep Space</p>
+        <ul class="match-stats" aria-label="2019 season record: 10 wins, 11 losses, 0 ties">
+          <li class="match-w"><b>10</b> Wins</li>
+          <li class="match-l"><b>11</b> Losses</li>
+          <li><b>48%</b> Win rate</li>
+          <li><b>#24</b> Best qual rank</li>
+          <li><b>79</b> High score</li>
+        </ul>
+      </div>
     </div>
 
     <hr />
@@ -36,31 +49,37 @@
     <p>
       Historical details for Midnight (2019) are not available here yet.
       To contribute verified photos or specifications, email
-      <a href="mailto:ledrobotics6722@gmail.com">ledrobotics6722@gmail.com</a>.
+      <a href="mailto:contact@team6722.com">contact@team6722.com</a>.
     </p>
+
+    <hr />
+    <h1>Match Stats</h1>
+    <div class="match-events">
+      <section class="card match-event">
+        <h2>Orlando Regional</h2>
+        <p class="match-sub">Mar 13–16, 2019 &middot; Orlando, FL</p>
+        <dl class="match-facts"><div class="match-rank"><dt>Qual rank</dt><dd>#24</dd></div><div><dt>Record</dt><dd>5-4-0</dd></div><div><dt>Alliance</dt><dd class="match-muted">Not selected</dd></div></dl>
+        <a class="btn" href="https://www.youtube.com/watch_videos?video_ids=KDCUi6FDNvU,POk29pS1px0,o1a_afbt1e8,AIJgCYIj1DI,tGD2Y8fvWwE,fferinl7XkY,dKyIi3-lQPo,iV94UcT5KRw,REXlSUYb07Y" target="_blank" rel="noopener"><span class="play-icon" aria-hidden="true"></span>Watch matches</a>
+      </section>
+      <section class="card match-event">
+        <h2>South Florida Regional</h2>
+        <p class="match-sub">Mar 27–30, 2019 &middot; West Palm Beach, FL</p>
+        <dl class="match-facts"><div class="match-rank"><dt>Qual rank</dt><dd>#34</dd></div><div><dt>Record</dt><dd>5-7-0</dd></div><div><dt>Alliance</dt><dd>Alliance 5, 2nd Pick</dd></div><div><dt>Out in</dt><dd>Quarterfinals</dd></div></dl>
+        <a class="btn" href="https://www.youtube.com/watch_videos?video_ids=8D8aOIJNpb4,kMI4Kw5tqrI,oO3O4a4Fyhs,nEnn5erc6mw,eYLgObEV65g,KncNn6RtpSg,OrCAKlhD5Nc,z7dOaj0MJcw,K-BPC67__0w,zk0IUmA1Ypk,khqQ-bThnAE,WLN5Ramc8XQ" target="_blank" rel="noopener"><span class="play-icon" aria-hidden="true"></span>Watch matches</a>
+      </section>
+    </div>
+    <p class="match-credit">Match data and videos from <a href="https://www.thebluealliance.com/team/6722/2019" target="_blank" rel="noopener">The Blue Alliance</a>.</p>
 
     <hr />
     <p class="center"><a class="btn" href="../robots.html">Back to all robots</a></p>
 
-    <!-- Footer -->
-        <div class="site-footer">
-      <p>&copy; LED Robotics Team 6722 &mdash; New Port Richey, FL.</p>
-      <p>
-        <a href="../../index.html">Home</a> &middot;
-        <a href="../team.html">Meet the team</a> &middot;
-        <a href="../sponsorship.html">Sponsor us</a> &middot;
-        <a href="../branding.html">Branding</a> &middot;
-        <a href="https://github.com/LED-Robotics/led-robotics.github.io" target="_blank" rel="noopener">View site source on GitHub</a> &middot;
-        <a href="https://forms.gle/s6RCjAgyzZ24tDhS7" target="_blank" rel="noopener">Website feedback</a> &middot;
-        <a href="https://www.firstinspires.org" target="_blank" rel="noopener">FIRST</a> &middot;
-        <a href="#top">Back to top</a>
-      </p>
-      <p class="site-credit">Website Made With Love By Preston Espinosa</p>
-    </div>
+    <!-- footer: built by footer.js (edit the footer there) -->
+    <div id="site-footer"></div>
 
   </main>
 
   <!-- Shared bar (marquee, logo, nav, socials) -->
-  <script src="../../header.js?v=7"></script>
+  <script src="../../header.js?v=19"></script>
+  <script src="../../footer.js?v=2"></script>
 </body>
 </html>

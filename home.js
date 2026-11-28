@@ -1,155 +1,111 @@
-(function () {
-  document.querySelectorAll(".deferred-embed").forEach(function (container) {
-    var button = container.querySelector(".embed-load");
-    if (!button) return;
-
-    button.addEventListener("click", function () {
-      var frame = document.createElement("iframe");
-      frame.src = container.getAttribute("data-src");
-      frame.title = container.getAttribute("data-title") || "Embedded content";
-      frame.loading = "eager";
-      frame.referrerPolicy = container.getAttribute("data-referrerpolicy") || "strict-origin-when-cross-origin";
-      var allow = container.getAttribute("data-allow");
-      if (allow) frame.allow = allow;
-      if (container.classList.contains("deferred-embed--video")) frame.allowFullscreen = true;
-      if (container.classList.contains("deferred-embed--calendar")) {
-        frame.width = "800";
-        frame.height = "600";
-        frame.scrolling = "yes";
-      }
-      container.replaceChild(frame, button);
-    });
-  });
-
-  var video = document.querySelector(".hero-video");
-  var toggle = document.querySelector(".hero-video-toggle");
-  if (!video || !toggle) return;
-  toggle.hidden = false;
-
-  var reducedMotion = window.matchMedia &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-  var reducedData = !!(connection &&
-    (connection.saveData || /(^|-)2g$/.test(connection.effectiveType || "")));
-  var introFinished = false;
-  var userInteracted = false;
-  var autoPlayObserver = null;
-  var fallbackFrame = 0;
-
-  function updateToggle() {
-    var paused = video.paused;
-    toggle.textContent = paused ? "Play background video" : "Pause background video";
-    toggle.setAttribute("aria-pressed", paused ? "false" : "true");
-  }
-
-  function play() {
-    if (!video.paused) return;
-    var result = video.play();
-    if (result && result.catch) result.catch(function () {});
-  }
-
-  function updatePlaybackForVisibility() {
-    var bounds = video.getBoundingClientRect();
-    var visible = bounds.bottom > 0 && bounds.top < window.innerHeight;
-    if (document.hidden || !visible) video.pause();
-    else if (!userInteracted && !reducedMotion && !reducedData) play();
-  }
-
-  function autoplayWhenVisible() {
-    if (!introFinished || userInteracted || reducedMotion || reducedData) return;
-    if (document.hidden) {
-      video.pause();
-      return;
-    }
-
-    if (window.IntersectionObserver) {
-      if (!autoPlayObserver) {
-        autoPlayObserver = new window.IntersectionObserver(function (entries) {
-          if (entries[0].isIntersecting && !document.hidden) play();
-          else video.pause();
-        }, { threshold: 0.1 });
-      }
-      autoPlayObserver.observe(video);
-    } else {
-      updatePlaybackForVisibility();
-    }
-  }
-
-  function scheduleVisibilityCheck() {
-    if (fallbackFrame) return;
-    fallbackFrame = requestAnimationFrame(function () {
-      fallbackFrame = 0;
-      if (introFinished && !userInteracted && !reducedMotion && !reducedData) updatePlaybackForVisibility();
-    });
-  }
-
-  video.addEventListener("play", function () {
-    if (reducedMotion && !userInteracted) video.pause();
-    updateToggle();
-  });
-  video.addEventListener("pause", updateToggle);
-  toggle.addEventListener("click", function () {
-    userInteracted = true;
-    if (autoPlayObserver) {
-      autoPlayObserver.disconnect();
-      autoPlayObserver = null;
-    }
-    if (video.paused) play();
-    else video.pause();
-  });
-  document.addEventListener("intro-finished", function () {
-    introFinished = true;
-    autoplayWhenVisible();
-  });
-  document.addEventListener("visibilitychange", function () {
-    if (document.hidden) {
-      video.pause();
-      return;
-    }
-    if (autoPlayObserver) {
-      autoPlayObserver.disconnect();
-      autoPlayObserver = null;
-    }
-    autoplayWhenVisible();
-  });
-  if (!window.IntersectionObserver) {
-    window.addEventListener("scroll", scheduleVisibilityCheck, { passive: true });
-    window.addEventListener("resize", scheduleVisibilityCheck, { passive: true });
-  }
-  updateToggle();
-})();
-
+/* Hero video: always autoplays (no user play/pause), except on slow or
+   data-saving connections, where the poster image stays instead. */
 (function () {
   var video = document.querySelector(".hero-video");
   if (!video) return;
   var hero = video.closest ? video.closest(".hero") : null;
-  var reported = false;
+  var sources = video.querySelectorAll("source");
+
+  // How long the clip gets to become playable before we treat the link as too
+  // slow (covers Safari/Firefox, which don't expose navigator.connection).
+  var LOAD_TIMEOUT_MS = 5000;
+
+  var aborted = false;
+  var ready = false;
+  var onScreen = true;
+  var loadTimer = 0;
 
   function fileName(src) {
     return src ? src.split("/").pop() : "nothing";
   }
 
-  function report() {
-    if (reported || !video.currentSrc) return;
-    reported = true;
-    console.log("[hero video] using: " + fileName(video.currentSrc));
+  function slowConnection() {
+    var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (!c) return false;
+    if (c.saveData) return true;
+    if (/(^|-)(2g|3g)$/.test(c.effectiveType || "")) return true;
+    return typeof c.downlink === "number" && c.downlink > 0 && c.downlink < 1.5;
   }
 
-  Array.prototype.forEach.call(video.querySelectorAll("source"), function (source) {
-    source.addEventListener("error", function () {
-      console.log("[hero video] " + fileName(source.src || source.getAttribute("src")) + " failed");
-    });
+  function play() {
+    if (aborted || !onScreen || document.hidden || !video.paused) return;
+    var result = video.play();
+    if (result && result.catch) result.catch(function () {});
+  }
+
+  function update() {
+    if (document.hidden || !onScreen) video.pause();
+    else play();
+  }
+
+  // Stop downloading and fall back to the poster (already showing).
+  function abort(reason) {
+    if (aborted) return;
+    aborted = true;
+    window.clearTimeout(loadTimer);
+    console.log("[hero video] skipped: " + reason);
+    video.pause();
+    Array.prototype.forEach.call(sources, function (s) { s.removeAttribute("src"); });
+    video.removeAttribute("src");
+    video.load();
+  }
+
+  if (slowConnection()) {
+    console.log("[hero video] skipped: slow connection");
+    return;
+  }
+
+  video.addEventListener("canplay", function () {
+    if (ready) return;
+    ready = true;
+    window.clearTimeout(loadTimer);
+    console.log("[hero video] using: " + fileName(video.currentSrc));
+    update();
   });
 
-  video.addEventListener("loadeddata", report);
-  video.addEventListener("canplay", report);
-  video.addEventListener("error", function () {
-    reported = true;
-    if (hero) hero.classList.add("video-dead");
-    var toggle = document.querySelector(".hero-video-toggle");
-    if (toggle) toggle.hidden = true;
-  });
-  if (video.readyState >= 2) report();
+  // Every source failing fires "error" on the last <source>, not on <video>.
+  if (sources.length) {
+    sources[sources.length - 1].addEventListener("error", function () {
+      if (aborted) return;
+      aborted = true;
+      window.clearTimeout(loadTimer);
+      console.log("[hero video] all sources failed");
+      if (hero) hero.classList.add("video-dead");
+    });
+  }
+
+  // Load and start right away, as the intro logo animation begins. The poster
+  // is the clip's first frame, so the hand-off from still to video is seamless.
+  video.preload = "auto";
+  video.load();
+  play();
+  loadTimer = window.setTimeout(function () {
+    if (!ready) abort("too slow to load");
+  }, LOAD_TIMEOUT_MS);
+
+  document.addEventListener("visibilitychange", update);
+
+  if (window.IntersectionObserver) {
+    new window.IntersectionObserver(function (entries) {
+      onScreen = entries[0].isIntersecting;
+      update();
+    }, { threshold: 0.1 }).observe(video);
+  }
+})();
+
+/* hero fade-in: hide the description, buttons and "!" now, fade them in
+   (CSS) 0.5s later, while the intro logo is still flying, so visitors can
+   use the page almost straight away (or sooner if the intro is skipped).
+   skipped for reduced motion. registered before the intro code below so it
+   can't miss the "intro-finished" event. */
+(function () {
+  var hero = document.querySelector(".hero");
+  if (!hero || (window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+  hero.classList.add("hero-anim");
+  function show() { hero.classList.add("hero-in"); }
+  document.addEventListener("intro-finished", show, { once: true });
+  window.setTimeout(show, 500);
 })();
 
 (function () {
@@ -195,11 +151,111 @@
         { transform: "translate(-50%, -50%) translate(" + dx + "px, " + dy + "px) scale(" + scale + ")" }
       ],
       { duration: 900, delay: 300, easing: "cubic-bezier(.65, 0, .35, 1)", fill: "both" }
-    ).onfinish = function () {
-      from.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" })
-        .onfinish = finish;
-    };
+    // the flying logo lands exactly on the real one, so swap straight to the
+    // real logo. (it used to fade the flying one out first, which left a
+    // see-through flash before the real logo appeared.)
+    ).onfinish = finish;
   }
 
   requestAnimationFrame(start);
+})();
+/* Competition logo carousel: arrows scroll a full view (two logos) at a time. they only
+   show when some tiles are out of view, and grey out at either end. */
+(function () {
+  document.querySelectorAll(".logo-carousel").forEach(function (carousel) {
+    var track = carousel.querySelector(".carousel-track");
+    var prev = carousel.querySelector(".carousel-prev");
+    var next = carousel.querySelector(".carousel-next");
+    if (!track || !prev || !next) return;
+
+    // Tab reaches the right arrow first (it's moved ahead of the logos in
+    // the page order; CSS order keeps it drawn on the right)
+    carousel.insertBefore(next, track);
+
+    // the logos are one Tab stop: only the current one is in the Tab order,
+    // Left/Right arrows move between them. on the arrow buttons, Left/Right
+    // scroll the strip like clicking Previous/Next.
+    var tiles = Array.prototype.slice.call(track.querySelectorAll("a"));
+    var current = 0;
+    function rove(i) {
+      tiles.forEach(function (t, j) { t.tabIndex = j === i ? 0 : -1; });
+      current = i;
+    }
+    if (tiles.length) rove(0);
+    carousel.addEventListener("keydown", function (e) {
+      var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (!d) return;
+      var i = tiles.indexOf(document.activeElement);
+      if (i !== -1) {
+        e.preventDefault();
+        var n = Math.max(0, Math.min(tiles.length - 1, i + d));
+        rove(n);
+        tiles[n].focus();
+      } else if (document.activeElement === prev || document.activeElement === next) {
+        e.preventDefault();
+        (d > 0 ? next : prev).click();
+      }
+    });
+
+    // one click moves a full view (two logos when two are showing)
+    function step() {
+      var gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      return track.clientWidth + gap;
+    }
+
+    function update() {
+      var overflow = track.scrollWidth - track.clientWidth > 2;
+      prev.hidden = !overflow;
+      next.hidden = !overflow;
+      prev.disabled = track.scrollLeft <= 2;
+      next.disabled = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
+      // a disabled button drops keyboard focus; move it to the other arrow
+      if (document.activeElement === document.body || document.activeElement === null) {
+        if (lastArrow === prev && prev.disabled && !next.disabled) next.focus();
+        if (lastArrow === next && next.disabled && !prev.disabled) prev.focus();
+      }
+    }
+
+    var lastArrow = null;
+    prev.addEventListener("click", function () { lastArrow = prev; track.scrollBy({ left: -step() }); });
+    next.addEventListener("click", function () { lastArrow = next; track.scrollBy({ left: step() }); });
+    track.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    // first check on the next frame so it doesn't force an early layout
+    requestAnimationFrame(update);
+  });
+})();
+
+/* fade sections in as they scroll into view (once each). skipped entirely
+   for reduced motion or old browsers, and never applied to the Competition
+   logos, since FIRST's brand rules forbid animating its logo. */
+(function () {
+  var reduced = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced || !window.IntersectionObserver) return;
+
+  var targets = document.querySelectorAll(
+    ".home-page .topic-card, #awards, #spotlight, #events"
+  );
+  // the stats row fades its cards in one by one (left to right, 200ms apart)
+  var stats = document.querySelector(".home-page .stats");
+  if (!targets.length && !stats) return;
+
+  document.documentElement.classList.add("reveal-on");
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-in");
+      observer.unobserve(entry.target);
+    });
+  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
+
+  Array.prototype.forEach.call(targets, function (el) {
+    el.classList.add("reveal");
+    observer.observe(el);
+  });
+  if (stats) {
+    stats.classList.add("stats-stagger");
+    observer.observe(stats);
+  }
 })();

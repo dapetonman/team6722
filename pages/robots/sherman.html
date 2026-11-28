@@ -9,6 +9,8 @@
 
   <!-- Page styles (header.css first: fonts, tokens, bar, buttons) -->
   <link rel="stylesheet" href="../css/header.css" />
+  <link rel="preload" href="../../assets/font/ROBO.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../../assets/font/roboto.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="../css/robots.css" />
 </head>
 
@@ -26,46 +28,66 @@
 
     <hr />
     <p class="crumb"><a href="../robots.html">Our robots</a> / Sherman (2026)</p>
-    <h1>Sherman, Our Robot for the 2026 Season</h1>
+    <h1 class="robot-title"><span>Sherman (2026)</span> <span>Rebuilt | Robot</span></h1>
 
     <div class="robots-hero">
-      <picture><source type="image/webp" srcset="../../images/robots/Sherman.webp" /><img src="../../images/robots/Sherman.JPG" width="4000" height="4000" alt="Sherman, our 2026 robot" /></picture>
+      <img class="robots-hero-bg" src="../../images/robots/Sherman-320.webp" width="320" height="320" alt="" />
+      <picture><source type="image/webp" srcset="../../images/robots/Sherman-320.webp 320w, ../../images/robots/Sherman-480.webp 480w, ../../images/robots/Sherman.webp 1200w" sizes="(max-width: 760px) calc(100vw - 80px), 420px" /><img src="../../images/robots/Sherman.JPG" width="4000" height="4000" alt="Sherman, our 2026 robot" /></picture>
+      <div class="match-board">
+        <p class="match-season">2026 season &middot; Rebuilt</p>
+        <ul class="match-stats" aria-label="2026 season record: 8 wins, 12 losses, 0 ties">
+          <li class="match-w"><b>8</b> Wins</li>
+          <li class="match-l"><b>12</b> Losses</li>
+          <li><b>40%</b> Win rate</li>
+          <li><b>#15</b> Best qual rank</li>
+          <li><b>367</b> High score</li>
+        </ul>
+      </div>
     </div>
 
     <hr />
     <h1>About Sherman</h1>
-    <p>
-      Sherman competed in Orlando then Tallahassee for the 2026 Rebuilt game. The 2026 Rebuilt game started with 30 seconds of autonomous
-      period where robots were free to move around the field, picking up balls and shooting them into their respective baskets and each
-      ball gives a point. The autonomous period is only code controlled meaning no robot can be controlled by humans. Then there is 1
-      minute and 20 second period of the robots being controlled by humans. In the final 30 seconds — also known as the endgame, the robots
-      can climb a ladder that is placed on their respective side. There are 500 balls on the field and the robots must score in their goals
-      when the goal is turned on, ergo, it turns on/off every ~30 seconds starting from the end of the autonomous period until the start of
-      the end game.
-    </p>
+    <div class="card">
+      <p>
+        Sherman competed in Orlando then Tallahassee for the 2026 Rebuilt game. The 2026 Rebuilt game started with 30 seconds of autonomous
+        period where robots were free to move around the field, picking up balls and shooting them into their respective baskets and each
+        ball gives a point. The autonomous period is only code controlled meaning no robot can be controlled by humans. Then there is 1
+        minute and 20 second period of the robots being controlled by humans. In the final 30 seconds — also known as the endgame, the robots
+        can climb a ladder that is placed on their respective side. There are 500 balls on the field and the robots must score in their goals
+        when the goal is turned on, ergo, it turns on/off every ~30 seconds starting from the end of the autonomous period until the start of
+        the end game.
+      </p>
+    </div>
+
+    <hr />
+    <h1>Match Stats</h1>
+    <div class="match-events">
+      <section class="card match-event">
+        <h2>Orlando Regional</h2>
+        <p class="match-sub">Mar 18–21, 2026 &middot; Orlando, FL</p>
+        <dl class="match-facts"><div class="match-rank"><dt>Qual rank</dt><dd>#54</dd></div><div><dt>Record</dt><dd>2-6-0</dd></div><div><dt>Alliance</dt><dd class="match-muted">Not selected</dd></div></dl>
+        <a class="btn" href="https://www.youtube.com/watch_videos?video_ids=qExWEkWiWzQ,_XVDx0vmOE8,J49JIVFZLzo,WjE3Q36is-I,tZ_c11WKPDQ,qucbkDya2cU,Pwdv7wuCUUA,0dHJuSwX3uU" target="_blank" rel="noopener"><span class="play-icon" aria-hidden="true"></span>Watch matches</a>
+      </section>
+      <section class="card match-event">
+        <h2>Tallahassee Regional</h2>
+        <p class="match-sub">Apr 15–18, 2026 &middot; Tallahassee, FL</p>
+        <dl class="match-facts"><div class="match-rank"><dt>Qual rank</dt><dd>#15</dd></div><div><dt>Record</dt><dd>6-6-0</dd></div><div><dt>Alliance</dt><dd>Alliance 6, 2nd Pick</dd></div><div><dt>Out in</dt><dd>Bracket (Round 3)</dd></div></dl>
+        <ul class="match-awards"><li>FIRST Leadership Award Finalist (Nicholas H)</li></ul>
+        <a class="btn" href="https://www.youtube.com/watch_videos?video_ids=KSTLFFYOvBY,hnnsCuOVHyk,UVshEbsG87U,5-opqLvlyqI,CHYBdILdacY,HCx7M1L36Ic,RaVRyMDf-bg,WQNjHJl6zik,1L1wbSFqhZQ,bdDVDutlCX4,zDkHuP10UFE,z8Dt2zX9glc" target="_blank" rel="noopener"><span class="play-icon" aria-hidden="true"></span>Watch matches</a>
+      </section>
+    </div>
+    <p class="match-credit">Match data and videos from <a href="https://www.thebluealliance.com/team/6722/2026" target="_blank" rel="noopener">The Blue Alliance</a>.</p>
 
     <hr />
     <p class="center"><a class="btn" href="../robots.html">Back to all robots</a></p>
 
-    <!-- Footer -->
-        <div class="site-footer">
-      <p>&copy; LED Robotics Team 6722 &mdash; New Port Richey, FL.</p>
-      <p>
-        <a href="../../index.html">Home</a> &middot;
-        <a href="../team.html">Meet the team</a> &middot;
-        <a href="../sponsorship.html">Sponsor us</a> &middot;
-        <a href="../branding.html">Branding</a> &middot;
-        <a href="https://github.com/LED-Robotics/led-robotics.github.io" target="_blank" rel="noopener">View site source on GitHub</a> &middot;
-        <a href="https://forms.gle/s6RCjAgyzZ24tDhS7" target="_blank" rel="noopener">Website feedback</a> &middot;
-        <a href="https://www.firstinspires.org" target="_blank" rel="noopener">FIRST</a> &middot;
-        <a href="#top">Back to top</a>
-      </p>
-      <p class="site-credit">Website Made With Love By Preston Espinosa</p>
-    </div>
+    <!-- footer: built by footer.js (edit the footer there) -->
+    <div id="site-footer"></div>
 
   </main>
 
   <!-- Shared bar (marquee, logo, nav, socials) -->
-  <script src="../../header.js?v=7"></script>
+  <script src="../../header.js?v=19"></script>
+  <script src="../../footer.js?v=2"></script>
 </body>
 </html>

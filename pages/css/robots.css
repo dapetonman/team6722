@@ -28,6 +28,7 @@ main h2,
 .robots-page h2,
 main table td strong {
   font-family: var(--font-display);
+  text-transform: uppercase;
 }
 
 main hr,
@@ -57,22 +58,47 @@ main h2,
   border-bottom: 2px solid var(--border);
 }
 
-/* cover photo */
-.robots-hero { text-align: center; }
-
-.robots-hero picture {
-  display: block;
-  width: min(100%, 900px);
-  margin: 0 auto;
+/* cover photo: framed photo + season scoreboard over a blurred copy of the
+   same photo (match day look). stacks on phones */
+.robots-hero {
+  position: relative;
+  overflow: hidden;
+  contain: paint; /* the blurred photo (wider than the box) can't widen the page */
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  align-items: center;
+  gap: 1.25rem 2rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  background: var(--page-bg);
+  border-bottom: 3px solid var(--green);
+  border-radius: var(--radius);
 }
 
-.robots-hero img {
+.robots-hero-bg {
+  position: absolute;
+  top: -40px;
+  left: -40px;
+  width: calc(100% + 80px);
+  max-width: none;
+  height: calc(100% + 80px);
+  object-fit: cover;
+  filter: blur(28px) saturate(1.2) brightness(0.45);
+}
+
+.robots-hero picture { position: relative; display: block; }
+
+.robots-hero picture img {
   display: block;
   width: 100%;
   height: auto;
-  margin: 0 auto;
   border: 3px solid var(--green);
   border-radius: var(--radius);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+@media (max-width: 760px) {
+  .robots-hero { grid-template-columns: minmax(0, 1fr); }
+  .robots-hero picture { width: min(100%, 420px); margin: 0 auto; }
 }
 
 /* robot grid, same card pattern as the team page, stealing because i am NOT REDOING IT. */
@@ -169,6 +195,7 @@ main i {
 
 .spec-list strong {
   font-family: var(--font-display);
+  text-transform: uppercase;
   color: var(--green);
 }
 
@@ -191,3 +218,127 @@ main i {
     height: 180px;
   }
 }
+
+/* text boxes (.card from header.css): paragraphs here have no margins of
+   their own, so space them inside the box, and keep the box as wide as the
+   800px text instead of the whole column */
+main .card > * + * { margin-top: 0.9rem; }
+main > .card,
+main > section > .card {
+  max-width: calc(800px + 2 * 1.35rem + 4px);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* match day: season scoreboard under the photo, then one card per event.
+   numbers come from The Blue Alliance, update them by hand after a season */
+.match-board { position: relative; }
+
+main .match-season {
+  margin: 0 auto 0.6rem;
+  text-align: center;
+  font-family: var(--font-display);
+  color: var(--green);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.match-stats,
+.match-awards { list-style: none; margin: 0; padding: 0; }
+
+.match-stats { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+
+.match-stats li {
+  flex: 1 1 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.6rem 0.4rem;
+  background: var(--page-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.match-stats b,
+.match-facts dd {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  font-weight: 400;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.match-stats b { font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.2rem); line-height: 1.15; }
+.match-stats .match-w b { color: var(--green); }
+
+.match-events {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 0 0.9rem;
+}
+
+/* event cards: darker than the column so each event reads as its own unit */
+.match-event {
+  display: flex;
+  flex-direction: column;
+  background: var(--page-bg);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* titles white so green is left to the button */
+.match-event h2 { margin: 0; color: var(--text); font-size: 1.2rem; }
+
+.match-event .match-sub {
+  margin: 0.45rem 0 0;
+  color: var(--text);
+  font-size: 1rem;
+}
+
+.match-event dl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.6rem 1.5rem;
+  margin-bottom: 1rem;
+}
+.match-facts dt { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text); }
+.match-facts dd { margin: 0; font-size: 1.25rem; font-weight: bold; line-height: 1.2; }
+.match-facts .match-rank dd { font-size: 1.9rem; line-height: 1; }
+/* "Not selected" is a status, not a headline */
+.match-facts .match-muted { font-family: var(--font-body); font-weight: 400; font-size: 0.95rem; color: var(--muted); }
+
+/* awards: small green text lines (not pills, so the only pill is the button) */
+.match-awards { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 1rem; }
+.match-event .match-awards { margin-top: 0; }
+.match-awards li {
+  color: var(--green);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.match-event .btn { margin-top: auto; align-self: flex-start; }
+
+/* small play triangle drawn in the text color */
+.play-icon {
+  width: 0;
+  height: 0;
+  margin-right: 0.55rem;
+  border-style: solid;
+  border-width: 0.4em 0 0.4em 0.65em;
+  border-color: transparent transparent transparent currentColor;
+}
+
+main .match-credit { margin-top: 1.1rem; text-align: center; color: var(--text); font-size: 0.9rem; }
+
+/* robot page title on two lines, set close together:
+   "Trident (2025)" / "Reefscape | Robot". the space between the spans keeps
+   it reading as one title for screen readers and search */
+.robot-title { line-height: 1.15; }
+.robot-title span { display: block; }

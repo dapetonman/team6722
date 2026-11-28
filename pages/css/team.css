@@ -28,6 +28,7 @@ main table td strong,
 .join-card,
 main a[href^="mailto:"] {
   font-family: var(--font-display);
+  text-transform: uppercase;
 }
 
 main hr,
@@ -69,6 +70,7 @@ main h1,
    .crumb lives in header.css (shared). (THIS CAN BE EVIL, AND WILL BE RANDOMLY. TODO: FIX IT) */
 .role-name {
   font-family: var(--font-display);
+  text-transform: uppercase;
   font-size: clamp(1.3rem, 1.1rem + 1.4vw, 1.8rem);
   color: var(--text);
   text-align: left;
@@ -184,10 +186,28 @@ main i {
 .join-card p {
   color: #ffffff;
   margin: 0;
+  text-transform: none; /* the sentence is Roboto, only ROBO text is all caps */
 }
+
+/* green button inside a join-card box (Fundraisers): same gap as the email pill */
+.join-card .btn { margin-top: 0.75rem; }
 
 /* plain links on the join card (non-mailto) why would i do that, they did before but its ugly */
 .join-card a.wired { color: #ffffff; }
+
+/* email pill always gets its own centered line under the sentence, so it can
+   never wrap next to stray words */
+.join-card a[href^="mailto:"] {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0.75rem auto;
+  /* one line always: the text shrinks a little on narrow phones instead */
+  white-space: nowrap;
+  font-size: min(1.1rem, 4.6vw);
+  padding-left: clamp(0.75rem, 3vw, 1.5rem);
+  padding-right: clamp(0.75rem, 3vw, 1.5rem);
+}
 
 /* email button same white hover as every button except its cooler bro */
 main a[href^="mailto:"] {
@@ -231,4 +251,15 @@ main a[href^="mailto:"]:hover {
   .leader-card img {
     height: 180px;
   }
+}
+
+/* text boxes (.card from header.css): paragraphs here have no margins of
+   their own, so space them inside the box, and keep the box as wide as the
+   800px text instead of the whole column */
+main .card > * + * { margin-top: 0.9rem; }
+main > .card,
+main > section > .card {
+  max-width: calc(800px + 2 * 1.35rem + 4px);
+  margin-left: auto;
+  margin-right: auto;
 }

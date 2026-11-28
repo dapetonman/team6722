@@ -9,7 +9,50 @@
 
   <!-- page styles (header.css first: fonts, tokens, bar, buttons) -->
   <link rel="stylesheet" href="pages/css/header.css" />
+  <link rel="preload" href="assets/font/ROBO.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/font/roboto.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="pages/css/index.css" />
+  <!-- hero poster = the clip's first frame, so poster -> video has no visible jump -->
+  <link rel="preload" as="image" href="images/hero-poster.webp" fetchpriority="high" />
+
+  <!-- structured data for Google (who we are, logo, location, profiles).
+       it's data, not a script that runs. keep it in sync with the footer/menu. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "LED Robotics",
+    "foundingDate": "2017",
+    "alternateName": ["LED Robotics Team 6722", "FRC Team 6722", "LED 6722", "Team 6722"],
+    "url": "https://team6722.com/",
+    "logo": "https://team6722.com/images/led-logo-512.png",
+    "description": "LED Robotics, Team 6722 — a non-profit crew of student engineers from Pasco County, Florida, building for VEX and the FIRST Robotics Competition.",
+    "email": "contact@team6722.com",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "New Port Richey",
+      "addressRegion": "FL",
+      "addressCountry": "US"
+    },
+    "contactPoint": {
+      "@type": "ContactPoint",
+      "contactType": "General Inquiries",
+      "email": "contact@team6722.com"
+    },
+    "identifier": {
+      "@type": "PropertyValue",
+      "propertyID": "FIRST Robotics Competition Team Number",
+      "value": "6722"
+    },
+    "sameAs": [
+      "https://www.instagram.com/led.robotics/",
+      "https://www.youtube.com/@LED_Team6722",
+      "https://www.tiktok.com/@led_robotics6722",
+      "https://www.facebook.com/ledrobotics6722/",
+      "https://www.thebluealliance.com/team/6722"
+    ]
+  }
+  </script>
 
 </head>
 
@@ -24,7 +67,7 @@
   <!-- Intro splash; home.js animates the logo and starts eligible hero playback. -->
   <div class="intro-splash" aria-hidden="true">
     <div class="intro-backdrop"></div>
-    <img class="intro-logo" src="images/LED.png" alt="" />
+    <img class="intro-logo" src="images/led-logo.svg" alt="" />
   </div>
 
   <!-- shared bar placeholder where header.js fills this in. data-base =
@@ -33,23 +76,30 @@
 
   <!-- ================= video hero (top of screen, content scrolls) ================= -->
   <section class="hero is-video" id="content">
+    <!-- No autoplay attribute and preload="none" on purpose: home.js checks the
+         connection, then loads and plays the clip (poster only on slow links).
+         aria-hidden: it's muted background footage with no speech, so it's
+         decorative (hidden from screen readers; captions don't apply). -->
+
     <video
       class="hero-video"
-      autoplay muted loop playsinline preload="auto"
+      muted loop playsinline preload="none"
       disablepictureinpicture
-      poster="images/team/FRC 2026 Team.JPG"
-      aria-label="LED Robotics team intro video"
+      poster="images/hero-poster.webp"
+      aria-hidden="true"
     >
-      <!-- H.264 is broadly supported; use the longer version if the short hero clip fails. -->
-      <source src="video-optimized.webm" type="video/webm" />
-      <source src="video-fallback.mp4" type="video/mp4" />
-     </video>
-    <!-- the last stand: shown by script if webm AND mp4 both go sideways -->
+      <!-- phones get the 360p clip; VP9 first, H.264 for Safari/older devices -->
+      <source src="hero-640.webm" type="video/webm" media="(max-width: 700px)" />
+      <source src="hero-640.mp4" type="video/mp4" media="(max-width: 700px)" />
+      <source src="hero-960.webm" type="video/webm" />
+      <source src="hero-960.mp4" type="video/mp4" />
+    </video>
+    <!-- shown by home.js only if every video source fails (same frame as the poster) -->
     <img
       class="hero-fallback"
-      src="images/team/FRC%202026%20Team-960.webp"
-      width="1920"
-      height="1039"
+      src="images/hero-poster.webp"
+      width="960"
+      height="540"
       alt=""
       aria-hidden="true"
     />
@@ -57,7 +107,7 @@
     
     <!-- hero text/actions overlaid on the video -->
     <div class="hero-text">
-      <h1>LIGHT IT UP</h1>
+      <h1>LIGHT IT UP<span class="hero-bang">!</span></h1>
       <p>
         LED Robotics, Team 6722 — a non-profit crew of student engineers
         from Pasco County, Florida, building for VEX and the
@@ -71,57 +121,166 @@
         <a class="btn" href="pages/robots.html">See the Robots</a>
       </div>
     </div>
+    <!-- phones only: a small white down arrow hinting there's more below
+         (decorative: not clickable, hidden from screen readers) -->
+    <span class="hero-scroll-hint" aria-hidden="true">
+      <svg viewBox="0 0 24 24" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
   </section>
 
   <!-- ================= main content (scrolls underneath) ================= -->
   <main class="home-page">
 
-    <!-- welcome section -->
+    <!-- welcome section: stats, then four short topic cards -->
     <hr />
     <h1>WELCOME</h1>
 
-    <!-- Intro card -->
-    <div class="card">
-      <p>
-        We are LED Robotics, Team 6722, a non-profit team of passionate engineers
-        from Pasco County, Florida. We take part in both VEX competitions as well as the
-        FIRST Robotics Competition. By training high school students in the fields of
-        engineering such as designing, building, electrical and programming, we create
-        unique robot designs to compete in each season's new engineering
-        challenges and competitions. Beyond just the competition, we work alongside
-        our local community through our Geared for Girls program, a way for us to
-        inspire young women to join the STEM field. We make visits to
-        the Trinity Farmers Market and similar markets to help inspire and teach children
-        about how robots work. As a local team, we support
-        those around us through mentoring and support - both on and off the field.
-        With our reliance on FIRST values, Gracious Professionalism, and Coopertition,
-        we hope to assist and inspire our community to make technology, robotics and
-        engineering more accessible to anyone who wants to learn.
-      </p>
-      <i class="quote">- Nick Hughes, President of LED Robotics 6722</i>
-    </div>
+    <!-- team stats. UPDATE BY HAND after each season (source: The Blue Alliance,
+         thebluealliance.com/team/6722, which uses FIRST's official event data):
+         - matches won: total of each season's official record (as of the 2026
+           season: 3+8+10+9+31+11+13+8 = 93). update the "as of" date with it.
+         - awards: count of FRC awards listed on the team's history page (8)
+         - founded in: FRC rookie year (2017)
+         - regional winners: 2023 Tallahassee Regional
+         - robots designed: number of robots on the Robots page (8)
+         - "LIMITLESS" (students commitment) is a fixed motto card -->
+    <ul class="stats" aria-label="Team stats">
+      <li><span class="stat-num">93</span><span class="stat-label">Matches won</span><span class="stat-note">as of 11/25/26</span></li>
+      <li><span class="stat-num">8</span><span class="stat-label">Awards</span></li>
+      <li><span class="stat-num">8</span><span class="stat-label">Robots Designed</span></li>
+      <li><span class="stat-num">2017</span><span class="stat-label">Founded in</span></li>
+      <li><span class="stat-num">2023</span><span class="stat-label">Regional winners</span></li>
+      <li><span class="stat-num stat-num--word">LIMITLESS</span><span class="stat-label">Students Commitment</span></li>
+    </ul>
 
-    <!-- links in middle -->
-    <div class="link-grid">
-      <div class="link-card">
-        <h1>Competition</h1>
-        <p>
-          <a href="https://www.firstinspires.org/robotics/frc">FIRST Robotics Competition (FRC)</a>
-        </p>
-        <p>
-          Season schedule:
-          <a href="https://www.thebluealliance.com/team/6722">Blue Alliance — Team 6722</a>
-        </p>
+    <!-- what we do, in four short cards (2x2 on wide screens, stacked on phones) -->
+    <div class="topic-grid">
+      <div class="card topic-card">
+        <h2>What we compete in</h2>
+        <p>VEX and the <em>FIRST</em> Robotics Competition, with new engineering challenges every season.</p>
+      </div>
+      <div class="card topic-card">
+        <h2>What students learn</h2>
+        <p>Designing, building, electrical and programming, by creating our own robot designs for each season.</p>
+      </div>
+      <div class="card topic-card">
+        <h2>In our community</h2>
+        <p>Our Geared for Girls program inspires young women to join STEM, and every December our <a href="pages/sponsorship.html#fundraisers">Calendar Prize Fundraiser</a> gives back with a gift card every day for 12 days. We mentor and support those around us, on and off the field.</p>
+      </div>
+      <div class="card topic-card">
+        <h2>What we believe</h2>
+        <p>Guided by <em>FIRST</em> values, Gracious Professionalism and Coopertition, we work to make technology, robotics and engineering accessible to anyone who wants to learn.</p>
       </div>
     </div>
 
+
+    <!-- awards: banner-style carousel (same carousel as Competition, wired up
+         in home.js). every banner is the same solid blue; the tag under each
+         says which kind it is (only the Regional Winner is a real blue-banner
+         win; the rest are team awards and an individual recognition).
+         these are our own illustrations: no FIRST logo, not official banners.
+         source: The Blue Alliance, thebluealliance.com/team/6722/history -->
+    <section id="awards">
+      <hr />
+      <h1>Awards</h1>
+      <div class="logo-carousel award-carousel" role="region" aria-label="Awards">
+        <button class="carousel-btn carousel-prev" type="button" aria-label="Previous awards" hidden>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <ul class="carousel-track carousel-track--banners">
+            <li>
+              <div class="award-banner award-banner--blue">
+                <img class="award-banner-logo" src="images/led-logo.svg" width="405" height="351" alt="" decoding="async" />
+                <span class="award-banner-year">2023</span>
+                <span class="award-banner-name">Regional Winner</span>
+                <span class="award-banner-event">Tallahassee Regional</span>
+              </div>
+              <span class="award-kind award-kind--blue">Major Award</span>
+            </li>
+            <li>
+              <div class="award-banner award-banner--team">
+                <img class="award-banner-logo" src="images/led-logo.svg" width="405" height="351" alt="" decoding="async" />
+                <span class="award-banner-year">2023</span>
+                <span class="award-banner-name">Innovation in Control</span>
+                <span class="award-banner-event">Tallahassee Regional</span>
+              </div>
+              <span class="award-kind award-kind--team">Team award</span>
+            </li>
+            <li>
+              <div class="award-banner award-banner--team">
+                <img class="award-banner-logo" src="images/led-logo.svg" width="405" height="351" alt="" decoding="async" />
+                <span class="award-banner-year">2023</span>
+                <span class="award-banner-name">Team Spirit</span>
+                <span class="award-banner-event">Orlando Regional</span>
+              </div>
+              <span class="award-kind award-kind--team">Team award</span>
+            </li>
+            <li>
+              <div class="award-banner award-banner--team">
+                <img class="award-banner-logo" src="images/led-logo.svg" width="405" height="351" alt="" decoding="async" />
+                <span class="award-banner-year">2025</span>
+                <span class="award-banner-name">Team Spirit</span>
+                <span class="award-banner-event">South Florida Regional</span>
+              </div>
+              <span class="award-kind award-kind--team">Team award</span>
+            </li>
+            <li>
+              <div class="award-banner award-banner--team">
+                <img class="award-banner-logo" src="images/led-logo.svg" width="405" height="351" alt="" decoding="async" />
+                <span class="award-banner-year">2025</span>
+                <span class="award-banner-name">Gracious Professionalism</span>
+                <span class="award-banner-event">Orlando Regional</span>
+              </div>
+              <span class="award-kind award-kind--team">Team award</span>
+            </li>
+            <li>
+              <div class="award-banner award-banner--person">
+                <img class="award-banner-logo" src="images/led-logo.svg" width="405" height="351" alt="" decoding="async" />
+                <span class="award-banner-year">2025</span>
+                <span class="award-banner-name">Dean&#8217;s List Finalist</span>
+                <span class="award-banner-person">Lucy K.</span>
+                <span class="award-banner-event">South Florida Regional</span>
+              </div>
+              <span class="award-kind award-kind--person">Individual recognition</span>
+            </li>
+            <li>
+              <div class="award-banner award-banner--person">
+                <img class="award-banner-logo" src="images/led-logo.svg" width="405" height="351" alt="" decoding="async" />
+                <span class="award-banner-year">2026</span>
+                <span class="award-banner-name"><em>FIRST</em> Leadership Award Finalist</span>
+                <span class="award-banner-person">Nicholas H.</span>
+                <span class="award-banner-event">Tallahassee Regional</span>
+              </div>
+              <span class="award-kind award-kind--person">Individual recognition</span>
+            </li>
+            <li>
+              <div class="award-banner award-banner--team">
+                <img class="award-banner-logo" src="images/led-logo.svg" width="405" height="351" alt="" decoding="async" />
+                <span class="award-banner-year">2017</span>
+                <span class="award-banner-name">Highest Rookie Seed</span>
+                <span class="award-banner-event">Orlando Regional</span>
+              </div>
+              <span class="award-kind award-kind--team">Team award</span>
+            </li>
+        </ul>
+        <button class="carousel-btn carousel-next" type="button" aria-label="Next awards" hidden>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <p class="award-note">
+        Banner graphics are our own illustrations of these awards, not official <em>FIRST</em> artwork.
+        Award details from <a href="https://www.thebluealliance.com/team/6722/history" target="_blank" rel="noopener">The Blue Alliance</a>.
+      </p>
+    </section>
+
     <!-- LED Spotlight video series where the text left, video right --> 
-    <section>
+    <section id="spotlight">
       <hr />
       <h1>LED Spotlight</h1>
       <div class="split">
         <div class="split-text">
-          <div class="card">
+          <div class="card topic-card">
+            <h2>What is Spotlight?</h2>
             <p>
               The LED Spotlight is a video series where every Friday we interview influential
               figures to LED. We record and post these spotlights with the intent of giving a wider
@@ -133,54 +292,108 @@
             <p><i>- Elijah Mather, Media Crew of LED Robotics 6722</i></p>
           </div>
         </div>
-        <div class="split-media">
+        <div class="split-media split-media--fill">
           <div class="deferred-embed deferred-embed--video"
             data-src="https://www.youtube.com/embed?listType=playlist&amp;list=PLuxi5Sn6xkGgSeXcYr_mAruHeAnt-YkBs"
             data-title="LED Spotlight playlist"
             data-allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             data-referrerpolicy="strict-origin-when-cross-origin">
-            <button class="btn embed-load" type="button">Click to load LED Spotlight</button>
+            <button class="embed-load" type="button">
+              <img class="embed-logo" src="images/led-logo.svg" width="405" height="351" alt="" />
+              <span class="embed-title">LED Spotlight</span>
+              <span class="embed-sub">Interviews from around the team</span>
+              <span class="btn embed-cta">Load playlist</span>
+              <span class="embed-privacy">Loads from YouTube</span>
+            </button>
           </div>
-          <p class="embed-note">Loading this playlist connects your browser to YouTube.</p>
         </div>
       </div>
     </section>
 
     <!-- upcoming events -->
     <hr />
-    <section>
+    <section id="events">
       <h1>LED Upcoming events</h1>
       <div class="responsive-iframe-container">
         <div class="deferred-embed deferred-embed--calendar"
           data-src="https://calendar.google.com/calendar/embed?height=600&amp;wkst=1&amp;ctz=America%2FNew_York&amp;showPrint=0&amp;showTitle=0&amp;showCalendars=0&amp;mode=AGENDA&amp;src=bC5lLmQucm9ib3RpY3MuNjcyMkBnbWFpbC5jb20&amp;src=YWRkcmVzc2Jvb2sjY29udGFjdHNAZ3JvdXAudi5jYWxlbmRhci5nb29nbGUuY29t&amp;color=%2333B679&amp;color=%234285F4"
-          data-title="LED Robotics upcoming events calendar">
-          <button class="btn embed-load" type="button">Click to load team calendar</button>
+          data-title="LED Robotics upcoming events calendar" data-lock="calendar">
+          <button class="embed-load" type="button">
+            <img class="embed-logo" src="images/led-logo.svg" width="405" height="351" alt="" />
+            <span class="embed-title">Team calendar</span>
+            <span class="embed-sub">Meetings, competitions, and more</span>
+            <span class="btn embed-cta">Load calendar</span>
+            <span class="embed-privacy">Loads from Google Calendar</span>
+          </button>
         </div>
-        <p class="embed-note">Loading the calendar connects your browser to Google.</p>
       </div>
     </section>
     <hr />
 
-    <!-- footer -->
-        <div class="site-footer">
-      <p>&copy; LED Robotics Team 6722 &mdash; New Port Richey, FL.</p>
-      <p>
-        <a href="index.html">Home</a> &middot;
-        <a href="pages/team.html">Meet the team</a> &middot;
-        <a href="pages/sponsorship.html">Sponsor us</a> &middot;
-        <a href="pages/branding.html">Branding</a> &middot;
-        <a href="https://github.com/dapetonman/team6722" target="_blank" rel="noopener">View site source on GitHub</a> &middot;
-        <a href="https://forms.gle/s6RCjAgyzZ24tDhS7" target="_blank" rel="noopener">Website feedback</a> &middot;
-        <a href="https://www.firstinspires.org" target="_blank" rel="noopener">FIRST</a> &middot;
-        <a href="#top">Back to top</a>
-      </p>
-      <p class="site-credit">Website Made With Love By Preston Espinosa</p>
+    <!-- competition links (logo carousel), after the calendar -->
+    <div class="link-grid" id="competition">
+      <div class="link-card">
+        <h1>Competition</h1>
+        <!-- logo carousel: each logo links to its site. arrows are wired up in
+             home.js and only show when some logos are scrolled out of view. -->
+        <div class="logo-carousel" role="region" aria-label="Competition links">
+          <button class="carousel-btn carousel-prev" type="button" aria-label="Previous logos" hidden>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <ul class="carousel-track">
+            <li>
+              <a class="logo-tile" href="https://www.firstinspires.org/robotics/frc" target="_blank" rel="noopener">
+                <span class="logo-tile-art logo-tile-art--solo"><img src="images/competition/first-logo.webp" width="640" height="640" alt="FIRST Robotics Competition" decoding="async" /></span>
+              </a>
+            </li>
+            <li>
+              <a class="logo-tile" href="https://www.thebluealliance.com/team/6722" target="_blank" rel="noopener" aria-label="Season schedule: Team 6722 on The Blue Alliance">
+                <span class="logo-tile-art"><img src="images/competition/tba-logo.svg" width="112" height="112" alt="" decoding="async" /><span class="logo-tile-name">The Blue Alliance</span></span>
+              </a>
+            </li>
+            <li>
+              <a class="logo-tile" href="https://www.statbotics.io/team/6722" target="_blank" rel="noopener" aria-label="Team 6722 on Statbotics">
+                <span class="logo-tile-art"><img src="images/competition/statbotics-logo.webp" width="494" height="640" alt="" decoding="async" /><span class="logo-tile-name">Statbotics</span></span>
+              </a>
+            </li>
+            <li>
+              <a class="logo-tile" href="https://www.chiefdelphi.com/" target="_blank" rel="noopener" aria-label="Chief Delphi forum">
+                <span class="logo-tile-art"><img src="images/competition/chiefdelphi-logo.svg" width="168" height="168" alt="" decoding="async" /><span class="logo-tile-name">Chief Delphi</span></span>
+              </a>
+            </li>
+          </ul>
+          <button class="carousel-btn carousel-next" type="button" aria-label="Next logos" hidden>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
     </div>
+    <hr />
+
+    <!-- join banner: the last thing on the home page, right above the footer
+         (moved here from the Team page's "How to join"). Email copies the
+         address, same as the menu's Email chip (header.js wires it up). -->
+    <section class="join-banner" aria-labelledby="join-heading">
+      <div class="join-banner-text">
+        <h2 id="join-heading">Ready to join the team?</h2>
+        <p>Want to build robots with us, mentor, or sponsor LED Robotics? We'd love to hear from you.</p>
+        <p class="join-banner-mail">Email <a href="mailto:contact@team6722.com">contact@team6722.com</a></p>
+      </div>
+      <div class="join-banner-actions">
+        <a class="btn" href="pages/sponsorship.html">Sponsor us</a>
+        <button class="btn-blank copy-email" type="button" title="Copy team email">Email</button>
+      </div>
+    </section>
+
+    <!-- footer: built by footer.js (edit the footer there) -->
+    <div id="site-footer"></div>
 
   </main>
 
   <!-- shared bar (marquee, logo, nav, socials) -->
-  <script src="header.js?v=7"></script>
-  <script src="home.js?v=3"></script>
+  <script src="header.js?v=19"></script>
+  <script src="footer.js?v=2"></script>
+  <script src="embeds.js?v=1"></script>
+  <script src="home.js?v=16"></script>
 </body>
 </html>

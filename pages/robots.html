@@ -9,6 +9,8 @@
 
   <!-- Page styles (header.css first: fonts, tokens, bar, buttons) -->
   <link rel="stylesheet" href="css/header.css" />
+  <link rel="preload" href="../assets/font/ROBO.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../assets/font/roboto.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="css/robots.css" />
 </head>
 
@@ -91,18 +93,20 @@
     <!-- About FRC -->
     <section>
       <h1>About FRC</h1>
-      <p>
-        The First Robotics Competition, or FRC, is our club's main project every year. Our
-        members all come together to build a robot and learn the fundamentals of engineering,
-        programming, and electronics in an environment that welcomes everyone. Our FRC robots
-        are fully designed, built, wired, programmed, and controlled exclusively by our members,
-        with our amazing mentors providing the guidance our students need to excel. Those who
-        graduate out of the club go on to do great things in college and the work force, and
-        commonly come back to mentor and give their knowledge and experience to everyone who
-        needs it. We use FRC as a vehicle to help our community and its people be brighter than
-        ever before.
-      </p>
-      <p><i>- Santiago Velez, Build Lead of LED Robotics</i></p>
+      <div class="card">
+        <p>
+          The First Robotics Competition, or FRC, is our club's main project every year. Our
+          members all come together to build a robot and learn the fundamentals of engineering,
+          programming, and electronics in an environment that welcomes everyone. Our FRC robots
+          are fully designed, built, wired, programmed, and controlled exclusively by our members,
+          with our amazing mentors providing the guidance our students need to excel. Those who
+          graduate out of the club go on to do great things in college and the work force, and
+          commonly come back to mentor and give their knowledge and experience to everyone who
+          needs it. We use FRC as a vehicle to help our community and its people be brighter than
+          ever before.
+        </p>
+        <p><i>- Santiago Velez, Build Lead of LED Robotics</i></p>
+      </div>
       <hr />
       <!-- ha, hr like human resources (im not funny)-->
     </section>
@@ -110,38 +114,28 @@
     <!-- About VEX -->
     <section>
       <h1>About VEX</h1>
-      <p>
-        Although VEX is not our main endeavor, it is a major part of our club. It is very helpful in teaching our new
-        students and helping prepare them for their future in the club. We organize VEX by having upperclassmen
-        in charge of a VEX team, with new members learning through hands-on work alongside experienced students. We have
-        been competing in VEX for several years, achieving reputation throughout Florida, and we've even hosted
-        our own competition for the past two years. Overall VEX is a great learning experience for new members
-        and we will continue to use it and other side projects to teach new members.
-      </p>
-      <p><i>- Orin Mondelli, Programming Lead of LED Robotics</i></p>
+      <div class="card">
+        <p>
+          Although VEX is not our main endeavor, it is a major part of our club. It is very helpful in teaching our new
+          students and helping prepare them for their future in the club. We organize VEX by having upperclassmen
+          in charge of a VEX team, with new members learning through hands-on work alongside experienced students. We have
+          been competing in VEX for several years, achieving reputation throughout Florida, and we've even hosted
+          our own competition for the past two years. Overall VEX is a great learning experience for new members
+          and we will continue to use it and other side projects to teach new members.
+        </p>
+        <p><i>- Orin Mondelli, Programming Lead of LED Robotics</i></p>
+      </div>
       <hr />
       <!-- this guy i know, this makes sense.-->
     </section>
 
-    <!-- footer -->
-        <div class="site-footer">
-      <p>&copy; LED Robotics Team 6722 &mdash; New Port Richey, FL.</p>
-      <p>
-        <a href="../index.html">Home</a> &middot;
-        <a href="team.html">Meet the team</a> &middot;
-        <a href="sponsorship.html">Sponsor us</a> &middot;
-        <a href="branding.html">Branding</a> &middot;
-        <a href="https://github.com/LED-Robotics/led-robotics.github.io" target="_blank" rel="noopener">View site source on GitHub</a> &middot;
-        <a href="https://forms.gle/s6RCjAgyzZ24tDhS7" target="_blank" rel="noopener">Website feedback</a> &middot;
-        <a href="https://www.firstinspires.org" target="_blank" rel="noopener">FIRST</a> &middot;
-        <a href="#top">Back to top</a>
-      </p>
-      <p class="site-credit">Website Made With Love By Preston Espinosa</p>
-    </div>
+    <!-- footer: built by footer.js (edit the footer there) -->
+    <div id="site-footer"></div>
 
   </main>
 
   <!-- shared bar (the cool marquee, logo, nav, socials) -->
-  <script src="../header.js?v=7"></script>
+  <script src="../header.js?v=19"></script>
+  <script src="../footer.js?v=2"></script>
 </body>
 </html>

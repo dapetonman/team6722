@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="28.5 28.5 168 168" width="168" height="168">
+  <!-- Chief Delphi "cd" mark in its own colors (orange #FF8800, black), as a
+       vector fitted pixel-for-pixel to the forum's logo. Transparent, square. -->
+  <rect x="29" y="30.25" width="167" height="21" rx="4" fill="#000000"/>
+  <rect x="29" y="173.75" width="167" height="21" rx="4" fill="#000000"/>
+  <path fill="#FF8800" d="M106.51 106.59A41.75 40 0 1 0 106.51 145.41L85.32 134.14A16.5 18.5 0 1 1 85.32 117.86Z"/>
+  <path fill="#FF8800" fill-rule="evenodd" d="M110 126.25a37 40.25 0 1 0 74 0a37 40.25 0 1 0 -74 0ZM136.75 126a17 18.5 0 1 0 34 0a17 18.5 0 1 0 -34 0Z"/>
+  <rect x="169.75" y="58.5" width="26" height="106" fill="#FF8800"/>
+</svg>

@@ -58,7 +58,21 @@ html {
      needs to land BELOW it instead of hiding under it. 7rem clears marquee + bar. */
   scroll-padding-top: 7rem;
   overscroll-behavior-y: none;
+  /* phones: the page can never be dragged or bounced sideways. anything that
+     pokes past the edge (the blurred robot photo, the closed side menu) is
+     cut off at the screen edge. set on <html> only, so it applies to the
+     window itself and the sticky bar keeps working. "hidden" is the fallback
+     for older browsers, "clip" is the modern version. pinch-zoom and the
+     swipeable carousels are untouched. */
+  overflow-x: hidden;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
 }
+
+/* hide scrollbars everywhere (page and the nav panel); scrolling still works
+   with wheel, touch, keyboard and trackpad */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
 
 body {
   background: var(--page-bg);
@@ -75,27 +89,12 @@ body.nav-open { overflow: hidden; }
    fonts always match from page to page. or else, times new roman will haunt my dreams. */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-display);
+  text-transform: uppercase;
 }
 
 ::selection { background: var(--green); color: #111111; }
 ::-moz-selection { background: var(--green); color: #111111; }
 
-/* skip to content link */
-#content-skip {
-  position: absolute;
-  left: 0.5rem;
-  top: -3rem;
-  z-index: 2000;
-  background: var(--green);
-  color: #111111;
-  font-family: var(--font-display);
-  padding: 0.5rem 1rem;
-  border-radius: 0 0 4px 4px;
-  text-decoration: none;
-  transition: top 0.2s ease;
-}
-
-#content-skip:focus { top: 0; }
 
 /* ==========================================================
    !!IMPORTANT!! TOP AREA: the cool slim marquee banner + bar (sticky together)
@@ -108,6 +107,10 @@ h1, h2, h3, h4, h5, h6 {
   position: sticky;
   top: 0;
   z-index: 1000;
+  /* header.js builds the bar after the page starts drawing; reserve the
+     marquee strip's height (the only part in normal flow) up front so the
+     page doesn't jump down 26px when it appears */
+  min-height: var(--marquee-h);
 }
 
 .top-wrap {
@@ -135,7 +138,7 @@ h1, h2, h3, h4, h5, h6 {
 .marquee-track span {
   flex-shrink: 0;
   font-family: var(--font-display);
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   letter-spacing: 3px;
   color: var(--green);
   text-transform: uppercase;
@@ -157,6 +160,7 @@ h1, h2, h3, h4, h5, h6 {
   background: var(--page-bg);
   color: var(--text);
   font-family: var(--font-display);
+  text-transform: uppercase;
   padding: 0 1.1rem;
   transition: min-height 0.15s ease;
 }
@@ -210,6 +214,7 @@ h1, h2, h3, h4, h5, h6 {
   top: 50%;
   transform: translateY(-50%);
   font-family: var(--font-display);
+  text-transform: uppercase;
   font-size: clamp(1.4rem, 1rem + 1.6vw, 2.1rem);
   letter-spacing: 3px;
   color: var(--text);
@@ -263,7 +268,8 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: 999px;
   color: var(--green);
   font-family: var(--font-display);
-  font-size: 0.78rem;
+  text-transform: uppercase;
+  font-size: 0.875rem;
   line-height: 1;
   cursor: pointer;
   text-decoration: none;
@@ -276,16 +282,35 @@ h1, h2, h3, h4, h5, h6 {
   height: 18px;
   object-fit: contain;
   filter: brightness(0) invert(1);
+  transition: filter 0.1s ease; /* icon fades white -> black with the chip */
 }
 
-.social-row a:hover,
-.copy-email:hover {
-  background: #ffffff00;
+/* #main-nav in the selector so it beats "#main-nav button { color: white }",
+   otherwise the Email text stays white on the white hover fill */
+#main-nav .social-row a:hover,
+#main-nav .social-row a:focus-visible,
+#main-nav .copy-email:hover,
+#main-nav .copy-email:focus-visible {
+  background: #ffffff;
   border-color: #ffffff;
   color: #111111;
 }
 
-.social-row a:hover img { filter: brightness(0); }
+/* the Email chip keeps its normal "Email" size (4.7em) even when it says
+   "Copied!" for 1.5s after a click: fixed width, no side padding (the text
+   is centered, so "Email" looks the same), and "Copied!" fits inside.
+   so the click never widens it and bumps it onto a new row */
+#main-nav .copy-email {
+  /* text a bit smaller (12px), chip stays the same 66px wide as before */
+  font-size: 0.75rem;
+  width: 4.1rem;
+  padding-left: 0;
+  padding-right: 0;
+  white-space: nowrap;
+}
+
+#main-nav .social-row a:hover img,
+#main-nav .social-row a:focus-visible img { filter: brightness(0); }
 
 /* ---------- main nav: ALWAYS the slide in panel, there is no inline nav in the
    bar anymore, the hamburger is the only way in. do not put links back up there. ---------- */
@@ -298,12 +323,24 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* main nav (slide-in panel) */
-#main-nav {
+/* header.js puts the panel in this screen-sized frame. the frame cuts off
+   whatever is outside the screen (the closed panel waits past the right
+   edge), so phones can't drag the page sideways toward it. it ignores the
+   mouse/touch itself; only the panel inside takes clicks. */
+.nav-frame {
   position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 5500;
+}
+
+#main-nav {
+  position: absolute;
   top: 0; /* start at the top so it can cover the marquee */
   right: 0;
-  height: 100vh;
-  height: 100dvh;
+  height: 100%;
+  pointer-events: auto;
   width: min(86vw, 340px);
   display: flex;
   flex-direction: column;
@@ -317,7 +354,9 @@ h1, h2, h3, h4, h5, h6 {
   transform: translateX(105%);
   visibility: hidden;
   transition: transform 0.25s ease, visibility 0.25s ease, box-shadow 0.25s ease;
-  z-index: 1100; /* must be greater than .marquee's z-index (1015) */
+  /* header.js moves this into <body>: above the header (1000) and the home
+     intro splash (5000), below the nav flash (6000) */
+  z-index: 5500;
   box-shadow: none;
 }
 
@@ -343,14 +382,14 @@ h1, h2, h3, h4, h5, h6 {
   text-decoration: none;
 }
 
-#main-nav > ul > li > a,
-#main-nav > ul > li > .nav-dropdown-toggle {
+#main-nav > ul > li > a {
   display: block;
   width: 100%;
   text-align: center;
   padding: 0.7rem;
   border-radius: 999px;
   font-family: var(--font-display);
+  text-transform: uppercase;
   font-size: 1.1rem;
   background: transparent;
   border: 0;
@@ -360,9 +399,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* same hover everywhere: white pill, black text */
 #main-nav > ul > li > a:hover,
-#main-nav > ul > li > a.active,
-#main-nav > ul > li > .nav-dropdown-toggle:hover,
-#main-nav > ul > li > .nav-dropdown-toggle.active {
+#main-nav > ul > li > a.active {
   background: #ffffff;
   color: #111111;
 }
@@ -375,22 +412,58 @@ h1, h2, h3, h4, h5, h6 {
 
 #main-nav .nav-cta:hover {
   background: #ffffff;
-  border-color: #ffffff;
   color: #111111;
   transform: translateY(-2px);
 }
 
-/* ---------- Our Robots accordion (nests inside the panel, tap or keyboard toggles it) ---------- */
+/* ---------- Our Robots: link pill + its own arrow button on the right ----------
+   the link is a normal full-width pill (same size as the others); the arrow is a
+   round button over the pill's right end that opens the robot list in place. */
 .has-dropdown { position: relative; }
 
-.has-dropdown > .nav-dropdown-toggle::after {
-  content: " \25BE";
-  display: inline-block;
-  font-size: 0.75em;
-  transition: transform 0.1s ease;
+#main-nav .has-dropdown > .nav-dropdown-toggle {
+  position: absolute;
+  top: 0;
+  right: 0.3rem;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  /* centered on the pill: pill height = padding*2 + font-size*line-height */
+  margin-top: calc((0.7rem * 2 + 1.1rem * 1.6 - 2.4rem) / 2);
+  padding: 0;
+  border: 2px solid var(--green);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--green);
+  cursor: pointer;
+  transition: background 0.1s ease, color 0.1s ease, border-color 0.1s ease;
 }
 
-.has-dropdown.open > .nav-dropdown-toggle::after { transform: rotate(180deg); }
+#main-nav .has-dropdown > .nav-dropdown-toggle svg { transition: transform 0.15s ease; }
+.has-dropdown.open > .nav-dropdown-toggle svg { transform: rotate(180deg); }
+
+/* keep the arrow readable when the pill next to it turns white */
+#main-nav .has-dropdown > a:hover + .nav-dropdown-toggle,
+#main-nav .has-dropdown > a.active + .nav-dropdown-toggle {
+  color: #111111;
+  border-color: #111111;
+}
+
+/* list open: solid green so you can tell it's open */
+#main-nav .has-dropdown.open > .nav-dropdown-toggle {
+  background: var(--green);
+  border-color: var(--green);
+  color: #111111;
+}
+
+/* hover: white fill + white outline, same 0.1s fade as every other button */
+#main-nav .has-dropdown > .nav-dropdown-toggle:hover,
+#main-nav .has-dropdown > .nav-dropdown-toggle:focus-visible {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #111111;
+}
 
 .dropdown {
   list-style: none;
@@ -411,15 +484,17 @@ h1, h2, h3, h4, h5, h6 {
   padding: 0.5rem 0.75rem;
   border-radius: 4px;
   font-family: var(--font-display);
+  text-transform: uppercase;
   font-size: 0.9rem;
   white-space: nowrap;
   transition: background 0.1s ease, color 0.1s ease;
 }
 
-.dropdown a,
-.nav-dropdown-toggle { text-align: center; }
+.dropdown a { text-align: center; }
 
-.dropdown a:hover {
+/* #main-nav in the selector so it beats "#main-nav a { color: white }" */
+#main-nav .dropdown a:hover,
+#main-nav .dropdown a:focus-visible {
   background: var(--green);
   color: #111111;
 }
@@ -438,7 +513,17 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: 4px;
   cursor: pointer;
   flex-shrink: 0;
+  transition: background 0.1s ease, border-color 0.1s ease;
 }
+
+/* same hover as every button: white fill, white outline, black lines, 0.1s */
+#nav-button:hover,
+#nav-button:focus-visible {
+  background: #ffffff;
+  border-color: #ffffff;
+}
+#nav-button:hover span,
+#nav-button:focus-visible span { background: #111111; }
 
 #nav-button span {
   display: block;
@@ -448,16 +533,13 @@ h1, h2, h3, h4, h5, h6 {
   height: 3px;
   background: var(--green);
   border-radius: 2px;
-  transition: top 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+  transition: background 0.1s ease;
 }
 
+/* always three lines; it no longer morphs into an X when the menu opens */
 #nav-button span:nth-child(1) { top: 8px; }
 #nav-button span:nth-child(2) { top: 16px; }
 #nav-button span:nth-child(3) { top: 24px; }
-
-#nav-button.open span:nth-child(1) { top: 16px; transform: rotate(-45deg); }
-#nav-button.open span:nth-child(2) { opacity: 0; }
-#nav-button.open span:nth-child(3) { top: 16px; transform: rotate(45deg); }
 
 /* the dimmer. lives inside .top-wrap so it dims the bar too: 500 puts it over the
    topbar (auto) but still under the panel (975) and the hamburger (1000). */
@@ -498,6 +580,7 @@ h1, h2, h3, h4, h5, h6 {
   min-width: 160px;
   padding: 0.6rem 1.5rem;
   font-family: var(--font-display);
+  text-transform: uppercase;
   font-size: 1rem;
   font-weight: bold;
   letter-spacing: 0.5px;
@@ -521,8 +604,19 @@ h1, h2, h3, h4, h5, h6 {
   border-color: #ffffff;
 }
 
-/* one hover thingy for all buttons, white fill, black text, small lift. looks nice, sort of kind of crappy, whatever bro. */
+/* one hover thingy for all buttons, white fill, black text, small lift.
+   green pills never get a white outline: their border stays transparent.
+   "a.btn" inside main/.home-page is listed so this beats the body-link hover
+   (".home-page a:hover" = green fill), which used to leave a green pill with a
+   white ring on the home/404/sponsor pages. */
 .btn:hover,
+main a.btn:hover,
+.home-page a.btn:hover {
+  background: #ffffff;
+  color: #111111;
+  transform: translateY(-2px);
+}
+
 .btn-blank:hover {
   background: #ffffff;
   border-color: #ffffff;
@@ -530,8 +624,46 @@ h1, h2, h3, h4, h5, h6 {
   transform: translateY(-2px);
 }
 
+/* the lift moves the button up 2px; without this, a cursor resting on its
+   bottom edge falls off, un-hovers, the button drops back, re-hovers... and
+   it bounces forever. this invisible strip keeps the old spot hoverable. */
+.btn,
+.btn-blank,
+#main-nav .nav-cta,
+main a[href^="mailto:"] { position: relative; }
+
+.btn:hover::after,
+.btn-blank:hover::after,
+#main-nav .nav-cta:hover::after,
+main a[href^="mailto:"]:hover::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 4px;
+}
+
 .btn:active,
 .btn-blank:active { transform: scale(0.97); }
+
+/* keyboard focus looks like hover (white fill, black text) so a tabbed-to
+   green pill stands out; the green ring stays outside it. border-radius keeps
+   the pill round (the general a:focus-visible rule would square it off). */
+.btn:focus-visible,
+main a.btn:focus-visible,
+.home-page a.btn:focus-visible {
+  background: #ffffff;
+  color: #111111;
+  border-radius: 999px;
+}
+
+.btn-blank:focus-visible {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #111111;
+  border-radius: 999px;
+}
 
 /* ==========================================================
    SHARED UTILITIES (KEEP THIS ALIVE, OR ELSE...)
@@ -610,8 +742,19 @@ main table td a.card-link:hover { background: transparent; }
 
 .site-footer .site-credit {
   font-family: var(--font-display);
+  text-transform: uppercase;
   color: var(--muted);
   margin-top: 0.4rem;
+}
+
+/* the purple text box (like the home page) for long blocks of text and the
+   team pages. shared here so every page can use it (was only in index.css) */
+.card {
+  background: var(--panel);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: clamp(1rem, 3vw, 1.35rem);
+  margin-top: 1.2rem;
 }
 
 /* split layout: text left, media right (all pages except robots because i HATE MYSELF) */
@@ -678,6 +821,7 @@ main table td a.card-link:hover { background: transparent; }
   display: block;
   padding: 0.4rem 0.6rem;
   font-family: var(--font-display);
+  text-transform: uppercase;
   font-size: 0.85rem;
   color: var(--text);
 }
@@ -698,6 +842,7 @@ main table td a.card-link:hover { background: transparent; }
 
 .sponsors h2 {
   font-family: var(--font-display);
+  text-transform: uppercase;
   color: var(--text);
   font-size: clamp(1.1rem, 1rem + 1vw, 1.4rem);
   margin: 0 0 0.35rem;
@@ -707,33 +852,35 @@ main table td a.card-link:hover { background: transparent; }
   font-family: var(--font-body);
   color: var(--muted);
   font-size: 0.95rem;
-  margin: 0 0 1rem;
+  margin: 0 auto 1rem;   /* auto sides: centered even with the page's max line width */
+  text-align: center;
 }
 
 .sponsors > p a { color: #ffffff; }
 
 /* ---------- the levels. bigger level = bigger logo, that is the whole system ---------- */
 .sponsor-tier {
-  --logo-h: 72px;
-  margin-top: 1.4rem;
+  --logo-h: 96px;
+  margin-top: 0.9rem;
 }
 
-.sponsor-tier--ultimate { --logo-h: clamp(110px, 18vw, 170px); }
-.sponsor-tier--platinum { --logo-h: clamp(88px, 13vw, 128px); }
-.sponsor-tier--gold     { --logo-h: clamp(76px, 11vw, 108px); }
-.sponsor-tier--silver   { --logo-h: clamp(66px, 9.5vw, 92px); }
-.sponsor-tier--bronze   { --logo-h: clamp(58px, 8vw, 78px); }
-.sponsor-tier--led      { --logo-h: clamp(46px, 6.5vw, 64px); }
+/* ~35% bigger than before, with tighter spacing between tiers */
+.sponsor-tier--ultimate { --logo-h: clamp(150px, 24vw, 230px); }
+.sponsor-tier--platinum { --logo-h: clamp(118px, 17vw, 172px); }
+.sponsor-tier--gold     { --logo-h: clamp(102px, 15vw, 146px); }
+.sponsor-tier--silver   { --logo-h: clamp(90px, 13vw, 124px); }
+.sponsor-tier--bronze   { --logo-h: clamp(78px, 11vw, 104px); }
+.sponsor-tier--led      { --logo-h: clamp(62px, 9vw, 86px); }
 
 /* Tier labels: ROBO, green on the purple panel */
 .sponsor-tier h3 {
   font-family: var(--font-display);
   color: var(--green);
-  font-size: clamp(0.78rem, 0.74rem + 0.3vw, 0.92rem);
+  font-size: clamp(0.875rem, 0.82rem + 0.3vw, 0.95rem);
   text-transform: uppercase;
   letter-spacing: 1.5px;
   text-align: center;
-  margin: 0 0 0.6rem;
+  margin: 0 0 0.35rem;
 }
 
 /* rows of bare logos, centered, wrapping. no grid columns, no tiles. */
@@ -745,7 +892,7 @@ main table td a.card-link:hover { background: transparent; }
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: clamp(1rem, 3vw, 2.25rem);
+  gap: clamp(0.6rem, 2vw, 1.5rem);
 }
 
 .sponsor-grid li {
@@ -769,7 +916,7 @@ main table td a.card-link:hover { background: transparent; }
   display: block;
   height: var(--logo-h);
   width: auto;
-  max-width: min(100%, 340px);
+  max-width: min(100%, 420px);
   object-fit: contain;
   transition: transform 0.1s ease;
 }
@@ -823,7 +970,8 @@ main table td a.card-link:hover { background: transparent; }
    in the whole site so like, dont delete it.
    ========================================================== */
 a:focus-visible,
-button:focus-visible {
+button:focus-visible,
+.carousel-track:focus-visible {
   outline: 3px solid var(--green);
   outline-offset: 2px;
   border-radius: 4px;

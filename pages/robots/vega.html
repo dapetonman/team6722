@@ -9,6 +9,8 @@
 
   <!-- Page styles (header.css first: fonts, tokens, bar, buttons) -->
   <link rel="stylesheet" href="../css/header.css" />
+  <link rel="preload" href="../../assets/font/ROBO.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../../assets/font/roboto.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="../css/robots.css" />
 </head>
 
@@ -25,10 +27,21 @@
 
     <hr />
     <p class="crumb"><a href="../robots.html">Our robots</a> / Vega (2022)</p>
-    <h1>Vega, Our Robot for the 2022 Season</h1>
+    <h1 class="robot-title"><span>Vega (2022)</span> <span>Rapid React | Robot</span></h1>
 
     <div class="robots-hero">
-      <picture><source type="image/webp" srcset="../../images/robots/Vega.webp" /><img src="../../images/robots/Vega.JPG" width="2711" height="2711" alt="Vega, our 2022 robot" /></picture>
+      <img class="robots-hero-bg" src="../../images/robots/Vega-320.webp" width="320" height="320" alt="" />
+      <picture><source type="image/webp" srcset="../../images/robots/Vega-320.webp 320w, ../../images/robots/Vega-480.webp 480w, ../../images/robots/Vega.webp 1200w" sizes="(max-width: 760px) calc(100vw - 80px), 420px" /><img src="../../images/robots/Vega.JPG" width="2711" height="2711" alt="Vega, our 2022 robot" /></picture>
+      <div class="match-board">
+        <p class="match-season">2022 season &middot; Rapid React</p>
+        <ul class="match-stats" aria-label="2022 season record: 9 wins, 12 losses, 0 ties">
+          <li class="match-w"><b>9</b> Wins</li>
+          <li class="match-l"><b>12</b> Losses</li>
+          <li><b>43%</b> Win rate</li>
+          <li><b>#16</b> Best qual rank</li>
+          <li><b>67</b> High score</li>
+        </ul>
+      </div>
     </div>
 
     <hr />
@@ -36,31 +49,37 @@
     <p>
       Historical details for Vega (2022) are not available here yet.
       To contribute verified photos or specifications, email
-      <a href="mailto:ledrobotics6722@gmail.com">ledrobotics6722@gmail.com</a>.
+      <a href="mailto:contact@team6722.com">contact@team6722.com</a>.
     </p>
+
+    <hr />
+    <h1>Match Stats</h1>
+    <div class="match-events">
+      <section class="card match-event">
+        <h2>Orlando Regional</h2>
+        <p class="match-sub">Mar 9–12, 2022 &middot; Orlando, FL</p>
+        <dl class="match-facts"><div class="match-rank"><dt>Qual rank</dt><dd>#42</dd></div><div><dt>Record</dt><dd>4-5-0</dd></div><div><dt>Alliance</dt><dd class="match-muted">Not selected</dd></div></dl>
+        <a class="btn" href="https://www.youtube.com/watch_videos?video_ids=hF21n0oyMd8,masZbmhTD04,pCVSSqynMFw,64ciWF-Wqq0,7h3hsUXCrCA,YNu-lMmk_pQ,d_d_by7P3I4,UXnEI97uows,cEMnML4YKts" target="_blank" rel="noopener"><span class="play-icon" aria-hidden="true"></span>Watch matches</a>
+      </section>
+      <section class="card match-event">
+        <h2>Tallahassee Regional</h2>
+        <p class="match-sub">Mar 16–19, 2022 &middot; Tallahassee, FL</p>
+        <dl class="match-facts"><div class="match-rank"><dt>Qual rank</dt><dd>#16</dd></div><div><dt>Record</dt><dd>5-7-0</dd></div><div><dt>Alliance</dt><dd class="match-muted">Not selected</dd></div></dl>
+        <a class="btn" href="https://www.youtube.com/watch_videos?video_ids=XY06SdTmzv4,U8OHOeKzG6I,fRz21SZ-2As,92y6MXv4K4A,Ys_Fnbizhdk,HRH_WTK9-V4,bLP0rGl2RFI,xc-04hvGbgk,FzqRQ20L_U0,UEpWHso1USQ,TwKGeP-qEbI,eiVmLbt1jBs" target="_blank" rel="noopener"><span class="play-icon" aria-hidden="true"></span>Watch matches</a>
+      </section>
+    </div>
+    <p class="match-credit">Match data and videos from <a href="https://www.thebluealliance.com/team/6722/2022" target="_blank" rel="noopener">The Blue Alliance</a>.</p>
 
     <hr />
     <p class="center"><a class="btn" href="../robots.html">Back to all robots</a></p>
 
-    <!-- Footer -->
-        <div class="site-footer">
-      <p>&copy; LED Robotics Team 6722 &mdash; New Port Richey, FL.</p>
-      <p>
-        <a href="../../index.html">Home</a> &middot;
-        <a href="../team.html">Meet the team</a> &middot;
-        <a href="../sponsorship.html">Sponsor us</a> &middot;
-        <a href="../branding.html">Branding</a> &middot;
-        <a href="https://github.com/LED-Robotics/led-robotics.github.io" target="_blank" rel="noopener">View site source on GitHub</a> &middot;
-        <a href="https://forms.gle/s6RCjAgyzZ24tDhS7" target="_blank" rel="noopener">Website feedback</a> &middot;
-        <a href="https://www.firstinspires.org" target="_blank" rel="noopener">FIRST</a> &middot;
-        <a href="#top">Back to top</a>
-      </p>
-      <p class="site-credit">Website Made With Love By Preston Espinosa</p>
-    </div>
+    <!-- footer: built by footer.js (edit the footer there) -->
+    <div id="site-footer"></div>
 
   </main>
 
   <!-- Shared bar (marquee, logo, nav, socials) -->
-  <script src="../../header.js?v=7"></script>
+  <script src="../../header.js?v=19"></script>
+  <script src="../../footer.js?v=2"></script>
 </body>
 </html>

@@ -9,6 +9,8 @@
 
   <!-- Page styles (header.css first: fonts, tokens, bar, buttons) -->
   <link rel="stylesheet" href="../css/header.css" />
+  <link rel="preload" href="../../assets/font/ROBO.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../../assets/font/roboto.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="../css/robots.css" />
 </head>
 
@@ -25,10 +27,21 @@
 
     <hr />
     <p class="crumb"><a href="../robots.html">Our robots</a> / Banshee (2023)</p>
-    <h1>Banshee, Our Robot for the 2023 Season</h1>
+    <h1 class="robot-title"><span>Banshee (2023)</span> <span>Charged Up | Robot</span></h1>
 
     <div class="robots-hero">
-      <picture><source type="image/webp" srcset="../../images/robots/Banshee.webp" /><img src="../../images/robots/Banshee.jpg" width="995" height="995" alt="Banshee, our 2023 robot" /></picture>
+      <img class="robots-hero-bg" src="../../images/robots/Banshee-320.webp" width="320" height="320" alt="" />
+      <picture><source type="image/webp" srcset="../../images/robots/Banshee-320.webp 320w, ../../images/robots/Banshee-480.webp 480w, ../../images/robots/Banshee.webp 1200w" sizes="(max-width: 760px) calc(100vw - 80px), 420px" /><img src="../../images/robots/Banshee.jpg" width="995" height="995" alt="Banshee, our 2023 robot" /></picture>
+      <div class="match-board">
+        <p class="match-season">2023 season &middot; Charged Up</p>
+        <ul class="match-stats" aria-label="2023 season record: 31 wins, 14 losses, 0 ties">
+          <li class="match-w"><b>31</b> Wins</li>
+          <li class="match-l"><b>14</b> Losses</li>
+          <li><b>69%</b> Win rate</li>
+          <li><b>#1</b> Best qual rank</li>
+          <li><b>200</b> High score</li>
+        </ul>
+      </div>
     </div>
 
     <hr />
@@ -36,31 +49,45 @@
     <p>
       Historical details for Banshee (2023) are not available here yet.
       To contribute verified photos or specifications, email
-      <a href="mailto:ledrobotics6722@gmail.com">ledrobotics6722@gmail.com</a>.
+      <a href="mailto:contact@team6722.com">contact@team6722.com</a>.
     </p>
+
+    <hr />
+    <h1>Match Stats</h1>
+    <div class="match-events">
+      <section class="card match-event">
+        <h2>Orlando Regional</h2>
+        <p class="match-sub">Mar 15–18, 2023 &middot; Orlando, FL</p>
+        <dl class="match-facts"><div class="match-rank"><dt>Qual rank</dt><dd>#6</dd></div><div><dt>Record</dt><dd>9-4-0</dd></div><div><dt>Alliance</dt><dd>Alliance 4, Captain</dd></div><div><dt>Out in</dt><dd>Bracket (Round 3)</dd></div></dl>
+        <ul class="match-awards"><li>Team Spirit Award</li></ul>
+        <a class="btn" href="https://www.youtube.com/watch_videos?video_ids=80QqqQLV1Js,P8NN-WJk_Ew,PL9RHZPm-PI,5wTgGwscBjc,SWpE1irsmTA,Vj8eZh4n0IQ,6AvMmLArMqk,npv5-efyZ7c,RElEJWw7qJY,V070nKhXyUc" target="_blank" rel="noopener"><span class="play-icon" aria-hidden="true"></span>Watch matches</a>
+      </section>
+      <section class="card match-event">
+        <h2>Tallahassee Regional</h2>
+        <p class="match-sub">Mar 23–26, 2023 &middot; Tallahassee, FL</p>
+        <dl class="match-facts"><div class="match-rank"><dt>Qual rank</dt><dd>#1</dd></div><div><dt>Record</dt><dd>16-3-0</dd></div><div><dt>Alliance</dt><dd>Alliance 1, Captain</dd></div><div><dt>Result</dt><dd>Event winner</dd></div></dl>
+        <ul class="match-awards"><li>Regional Winners</li><li>Innovation in Control Award</li></ul>
+        <a class="btn" href="https://www.youtube.com/watch_videos?video_ids=tV_lAuqnkcE,4hOMUQZ_P34,Qe76dk8To6c,oL-M-d21Y9s,a3gKnpqFbbE,8OjYtUcMcpA,LDVcU483gxc,ScDtjJlogMQ,h_GQyLInjPk,A09kJRO_KoQ,LYyuMcJq424,D_9ECvEnMBA,r5MwUdY7vWU,2bMqw_WO6ys,RXIuiKzxbdA,XvvzmD7P09w,KOC6TIXVPhU,_R_j8UhQ8H4,jhlCu_nq5wc" target="_blank" rel="noopener"><span class="play-icon" aria-hidden="true"></span>Watch matches</a>
+      </section>
+      <section class="card match-event">
+        <h2>Galileo Division</h2>
+        <p class="match-sub">Apr 19–22, 2023 &middot; Houston, TX</p>
+        <dl class="match-facts"><div class="match-rank"><dt>Qual rank</dt><dd>#25</dd></div><div><dt>Record</dt><dd>6-7-0</dd></div><div><dt>Alliance</dt><dd>Alliance 5, 2nd Pick</dd></div><div><dt>Out in</dt><dd>Bracket (Round 3)</dd></div></dl>
+        <a class="btn" href="https://www.youtube.com/watch_videos?video_ids=5xwA-XBQ3vk,5fNa9ZRBjmA,sBa-a2g66QI,0eDYyu7Tipo,erxWRjIOcds,Mvzgz1vHfL4,nUTFCziacdM,Vhh59ziyw48,FtXNPaOKT_A,PWc0_ofCfoU,Fg1SfkbAULk,1AeQri8u4C4,Xlj-FKq1gLQ" target="_blank" rel="noopener"><span class="play-icon" aria-hidden="true"></span>Watch matches</a>
+      </section>
+    </div>
+    <p class="match-credit">Match data and videos from <a href="https://www.thebluealliance.com/team/6722/2023" target="_blank" rel="noopener">The Blue Alliance</a>.</p>
 
     <hr />
     <p class="center"><a class="btn" href="../robots.html">Back to all robots</a></p>
 
-    <!-- Footer -->
-        <div class="site-footer">
-      <p>&copy; LED Robotics Team 6722 &mdash; New Port Richey, FL.</p>
-      <p>
-        <a href="../../index.html">Home</a> &middot;
-        <a href="../team.html">Meet the team</a> &middot;
-        <a href="../sponsorship.html">Sponsor us</a> &middot;
-        <a href="../branding.html">Branding</a> &middot;
-        <a href="https://github.com/LED-Robotics/led-robotics.github.io" target="_blank" rel="noopener">View site source on GitHub</a> &middot;
-        <a href="https://forms.gle/s6RCjAgyzZ24tDhS7" target="_blank" rel="noopener">Website feedback</a> &middot;
-        <a href="https://www.firstinspires.org" target="_blank" rel="noopener">FIRST</a> &middot;
-        <a href="#top">Back to top</a>
-      </p>
-      <p class="site-credit">Website Made With Love By Preston Espinosa</p>
-    </div>
+    <!-- footer: built by footer.js (edit the footer there) -->
+    <div id="site-footer"></div>
 
   </main>
 
   <!-- Shared bar (marquee, logo, nav, socials) -->
-  <script src="../../header.js?v=7"></script>
+  <script src="../../header.js?v=19"></script>
+  <script src="../../footer.js?v=2"></script>
 </body>
 </html>

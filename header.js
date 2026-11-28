@@ -73,7 +73,6 @@
   
   /* ---------- BUILD THE ACTUAL BAR ---------- */
   slot.innerHTML =
-    '<a id="content-skip" href="#content">Skip to content</a>' +
     '<div class="top-wrap" id="top">' +
     /* the slim purple line with scrolling text */
     '<div class="marquee" aria-hidden="true"><div class="marquee-track">' +
@@ -82,9 +81,9 @@
     '<header class="topbar">' +
     /* the brand: LED + logo + ROBOTICS. .brand is absolutely centered so the logo
        aint never drifting off the middle of the screen, no matter how wide u make it. */
-    '<a class="brand" href="' + base + 'index.html">' +
+    '<a class="brand" href="' + base + 'index.html" aria-label="LED Robotics home">' +
     '<span class="brand-word">LED</span>' +
-    '<img id="logo" src="' + base + 'images/LED.svg" alt="" />' +
+    '<img id="logo" src="' + base + 'images/led-logo.svg" alt="" />' +
     '<span class="brand-word">ROBOTICS</span>' +
     "</a>" +
     /* the ONLY thing in the bar besides the brand: the hamburger. nav buttons,
@@ -96,10 +95,14 @@
     "<ul>" +
     '<li><a href="' + base + 'index.html" data-nav="home">Home</a></li>' +
     '<li><a href="' + base + 'pages/team.html" data-nav="team">The Team</a></li>' +
+    /* "Our Robots" is a normal link to the robots page; the arrow next to it
+       is its own button that opens the robot list without leaving the page */
     '<li class="has-dropdown">' +
-    '<button class="nav-dropdown-toggle" type="button" data-nav="robots" aria-expanded="false" aria-controls="robots-dropdown">Our Robots</button>' +
+    '<a href="' + base + 'pages/robots.html" data-nav="robots">Our Robots</a>' +
+    '<button class="nav-dropdown-toggle" type="button" aria-label="Show robot list" aria-expanded="false" aria-controls="robots-dropdown">' +
+    '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+    "</button>" +
     '<ul class="dropdown" id="robots-dropdown">' +
-    '<li><a href="' + base + 'pages/robots.html">All Robots</a></li>' +
     robotItems +
     "</ul></li>" +
     '<li><a href="' + base + 'pages/media.html" data-nav="media">Media</a></li>' +
@@ -155,7 +158,9 @@
       resizeFrame = requestAnimationFrame(fit);
     }
 
-    fit();
+    // measure on the next frame, not right after building the bar, so the
+    // browser isn't forced to lay out the page early (a forced reflow)
+    scheduleFit();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleFit);
     if (reducedMotion.addEventListener) reducedMotion.addEventListener("change", scheduleFit);
     if (window.ResizeObserver) {
@@ -165,14 +170,22 @@
     }
   })();
 
+  /* move the sidebar out of the header into <body>. inside the header it was
+     stuck in the header's layer, so it couldn't go above the home intro
+     without dragging the whole bar over the intro logo too. out here it gets
+     its own layer (z-index in header.css): above everything, while the bar
+     stays under the intro logo. (the old check only moved it if it was a
+     direct child of the header, which it never is, so it never ran.) */
   (function moveNavToBody() {
     var navEl = slot.querySelector("#main-nav");
-    var overlayEl = slot.querySelector(".nav-overlay");
-    if (navEl && overlayEl && (navEl.parentNode === slot || overlayEl.parentNode === slot)) {
-      // append to body in the same order they were in the DOM
-      document.body.appendChild(navEl);
-      document.body.appendChild(overlayEl);
-    }
+    if (!navEl) return;
+    // it goes inside a screen-sized frame that cuts off anything outside the
+    // screen: the closed panel waits just past the right edge, and without
+    // the frame phones let you drag the page sideways toward it.
+    var frame = document.createElement("div");
+    frame.className = "nav-frame";
+    frame.appendChild(navEl);
+    document.body.appendChild(frame);
   })();
 
   var topbar = slot.querySelector(".topbar");
@@ -180,7 +193,7 @@
   var nav = document.getElementById("main-nav");             // nav may have been moved to body
   var overlay = document.querySelector(".nav-overlay");      // select globally too 
   var dropdown = nav.querySelector(".has-dropdown");         // dropdown lives inside the moved nav
-  var dropdownLink = dropdown.firstElementChild;
+  var dropdownLink = dropdown.querySelector(".nav-dropdown-toggle"); // the arrow button
 
   // basically just marks the current page in the nav.
   var current = nav.querySelector('[data-nav="' + page + '"]');
@@ -225,7 +238,7 @@
     setSidebar(false);
   });
 
-  // when the "Our Robots" button is clicked, toggle the accordion inside the panel.
+  // when the arrow next to "Our Robots" is clicked, toggle the robot list inside the panel.
   // no hover opening anymore, the bar has no links in it so theres nothing to hover.
   dropdownLink.addEventListener("click", function (e) {
     e.preventDefault();
@@ -241,43 +254,82 @@
 
   // close the sidebar after choosing a link.
   nav.addEventListener("click", function (e) {
-    if (e.target.closest("a") && !e.target.closest(".has-dropdown > a")) {
+    if (e.target.closest("a")) {
       setSidebar(false);
     }
   });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") {
+      // first Escape folds the robot list (focus back on its arrow),
+      // the next one closes the whole panel
+      if (dropdown.classList.contains("open")) {
+        dropdown.classList.remove("open");
+        dropdownLink.setAttribute("aria-expanded", "false");
+        dropdownLink.focus();
+        return;
+      }
       setSidebar(false);
       return;
     }
-    if (e.key !== "Tab" || !nav.classList.contains("open")) return;
+    var arrow = e.key === "ArrowDown" || e.key === "ArrowUp";
+    if ((e.key !== "Tab" && !arrow) || !nav.classList.contains("open")) return;
 
-    var focusable = Array.prototype.filter.call(
+    // Up/Down arrows walk the same list as Tab/Shift+Tab.
+    // the hamburger is in the cycle too, so Tab can reach the button that
+    // closes the panel (not just Escape)
+    var focusable = [btn].concat(Array.prototype.filter.call(
       nav.querySelectorAll('a[href], button:not([disabled])'),
       function (element) { return element.getClientRects().length > 0; }
-    );
-    if (!focusable.length) return;
+    ));
 
-    var first = focusable[0];
-    var last = focusable[focusable.length - 1];
-    if (!nav.contains(document.activeElement)) {
-      e.preventDefault();
-      first.focus();
-    } else if (e.shiftKey && document.activeElement === first) {
-      e.preventDefault();
-      last.focus();
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault();
-      first.focus();
-    }
+    // step through the list ourselves: the panel lives at the end of <body>,
+    // so the browser's own order would wander off into the page
+    e.preventDefault();
+    var i = focusable.indexOf(document.activeElement);
+    var back = e.key === "ArrowUp" || (e.key === "Tab" && e.shiftKey);
+    if (i === -1) i = back ? 0 : -1;
+    focusable[(i + (back ? -1 : 1) + focusable.length) % focusable.length].focus();
+  });
+
+  // keyboard: Enter on "Our Robots" first opens the robot list, a second
+  // Enter goes to the All Robots page. mouse clicks still go straight there.
+  var robotsLink = dropdown.querySelector('a[data-nav="robots"]');
+  robotsLink.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" || dropdown.classList.contains("open")) return;
+    e.preventDefault();
+    dropdown.classList.add("open");
+    dropdownLink.setAttribute("aria-expanded", "true");
+  });
+
+  // the first Tab press shows every fade-in section at once (no waiting for
+  // them to scroll into view), so keyboard users never land on something
+  // invisible. removing .reveal-on turns the whole fade system off.
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Tab") document.documentElement.classList.remove("reveal-on");
+  });
+
+  // keyboard users: when Tab (or Shift+Tab) lands on something in the page,
+  // scroll it to the middle of the screen right away, so it never ends up
+  // under the bar or the hanging logo and the page doesn't jump to the edges.
+  // mouse clicks don't count, only focus that shows the ring (:focus-visible).
+  // the side panel is left alone, it has its own layout.
+  document.addEventListener("focusin", function (e) {
+    var el = e.target;
+    if (!el.scrollIntoView || nav.contains(el) || el.closest("#site-header")) return;
+    try { if (!el.matches(":focus-visible")) return; } catch (err) { return; }
+    el.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
   });
 
   // copies team email to clipboard 
   var address = "contact@team6722.com";
-  slot.querySelectorAll(".copy-email").forEach(function (emailBtn) {
+  // the nav (and this button) was moved to <body> above, so search the whole page
+  function openMail() {
+    window.location.href = "mailto:" + address;
+  }
+  document.querySelectorAll(".copy-email").forEach(function (emailBtn) {
     emailBtn.addEventListener("click", function () {
       function done() {
-        slot.querySelectorAll(".copy-email").forEach(function (b) {
+        document.querySelectorAll(".copy-email").forEach(function (b) {
           b.textContent = "Copied!";
           setTimeout(function () {
             b.textContent = "Email";
@@ -285,23 +337,31 @@
         });
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(address).then(done).catch(function () {});
+        navigator.clipboard.writeText(address).then(done).catch(openMail);
+      } else {
+        openMail();
       }
     });
   });
 
   /* ---------- the nav flash ----------
-     click a link in the bar/panel and the whole screen blinks white, drops to
-     deep purple, then the page changes. "All Robots" says ALL ROBOTS in the
-     middle, "Sponsor" says WE LOVE OUR SPONSORS! and waits 2 extra seconds
-     before it lets go of u. only ever animates opacity, so its free. */
+     only "All Robots" (ALL ROBOTS) and "Sponsor" (WE LOVE OUR SPONSORS!) get
+     it: the screen blinks white, drops to deep purple with the words, then the
+     page changes (~0.5 s). every other link goes to its page instantly.
+     only ever animates opacity, so its free. */
   (function () {
     var flashing = false;
     var reduced =
       window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    slot.addEventListener("click", function (e) {
+    // the menu lives in <body> (moved above), so listen on the document and
+    // only react to links in the bar or the menu
+    document.addEventListener("click", function (e) {
+      if (
+        !e.target.closest ||
+        !(slot.contains(e.target) || (nav && nav.contains(e.target)))
+      ) return;
       if (
         reduced || flashing || e.defaultPrevented ||
         e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey
@@ -316,12 +376,15 @@
 
       var words = "";
       var wait = 0;
-      if (a.closest(".dropdown") && /robots\.html$/i.test(url)) {
+      if (a.getAttribute("data-nav") === "robots") {
         words = "ALL ROBOTS";
       } else if (a.classList.contains("nav-cta")) {
         words = "WE LOVE OUR SPONSORS!";
-        wait =500; // the sponsors one holds u hostage for 1 extra second (CHANGED TO 1 SECOND FROM 2 SECONDS)
+        wait = 0; // kept so a longer hold can be added back if wanted
       }
+
+      // every other link changes page instantly, no flash
+      if (!words) return;
 
       if (!document.body.animate) return; // no web animations api, just go
       e.preventDefault();
@@ -346,7 +409,7 @@
       // phase 1: white blink in
       var blink = box.animate(
         [{ opacity: 0 }, { opacity: 1 }],
-        { duration: 110, easing: "linear", fill: "forwards" }
+        { duration: 80, easing: "linear", fill: "forwards" }
       );
 
       blink.finished.then(function () {
@@ -354,10 +417,11 @@
         if (text) {
           text.animate(
             [{ opacity: 0, transform: "scale(0.88)" }, { opacity: 1, transform: "none" }],
-            { duration: 200, easing: "ease-out", fill: "forwards" }
+            { duration: 150, easing: "ease-out", fill: "forwards" }
           );
         }
-        setTimeout(go, (words ? 550 : 300) + wait);
+        // ~0.5 s total for the text screens
+        setTimeout(go, 420 + wait);
       }).catch(go);
     }
   })();

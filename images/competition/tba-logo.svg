@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 0 112 112" width="112" height="112">
+  <!-- The Blue Alliance lamp, official shape from tba_lamp.svg
+       (github.com/the-blue-alliance/the-blue-alliance-logo), white on a
+       transparent background as described in their README. Square canvas. -->
+  <g fill="none" stroke="#FFFFFF" stroke-miterlimit="10" stroke-width="6">
+    <line x1="11" y1="20" x2="11" y2="84"/>
+    <line x1="61" y1="20" x2="61" y2="84"/>
+    <path d="M39,92a25,25,0,0,0,25,25" transform="translate(-28 -8)"/>
+    <path d="M89,92a25,25,0,0,1-25,25" transform="translate(-28 -8)"/>
+    <line x1="36" y1="20" x2="36" y2="109"/>
+    <line x1="11" y1="81" x2="61" y2="81"/>
+    <line x1="11" y1="53" x2="61" y2="53"/>
+  </g>
+  <rect width="72" height="28" rx="4" fill="#FFFFFF"/>
+</svg>

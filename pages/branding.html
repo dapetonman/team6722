@@ -9,6 +9,8 @@
 
   <!-- page styles (header.css first: fonts, tokens, bar, buttons) -->
   <link rel="stylesheet" href="css/header.css" />
+  <link rel="preload" href="../assets/font/ROBO.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../assets/font/roboto.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="css/index.css" />
 </head>
 
@@ -28,25 +30,13 @@
     <p>Branding resources are not available here yet. For approved logos, colors, or usage guidance, contact
       <a href="mailto:contact@team6722.com">contact@team6722.com</a>.
     </p>
-    <!-- footer -->
-        <div class="site-footer">
-      <p>&copy; LED Robotics Team 6722 &mdash; New Port Richey, FL.</p>
-      <p>
-        <a href="../index.html">Home</a> &middot;
-        <a href="team.html">Meet the team</a> &middot;
-        <a href="sponsorship.html">Sponsor us</a> &middot;
-        <a href="branding.html">Branding</a> &middot;
-        <a href="https://github.com/dapetonman/team6722" target="_blank" rel="noopener">View site source on GitHub</a> &middot;
-        <a href="https://forms.gle/s6RCjAgyzZ24tDhS7" target="_blank" rel="noopener">Website feedback</a> &middot;
-        <a href="https://www.firstinspires.org" target="_blank" rel="noopener">FIRST</a> &middot;
-        <a href="#top">Back to top</a>
-      </p>
-      <p class="site-credit">Website Made With Love By Preston Espinosa</p>
-    </div>
+    <!-- footer: built by footer.js (edit the footer there) -->
+    <div id="site-footer"></div>
 
   </main>
 
   <!-- shared bar (marquee, logo, nav, socials) -->
-  <script src="../header.js?v=7"></script>
+  <script src="../header.js?v=19"></script>
+  <script src="../footer.js?v=2"></script>
 </body>
 </html>
