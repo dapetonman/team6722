@@ -472,6 +472,17 @@
   .link-card:has(.logo-carousel) { padding: 0.6rem; }
 }
 
+/* sponsors strip: there are a lot more sponsors than competition links, so on
+   phones it stays a swipe strip (2 at a time) instead of one long 2-wide grid */
+@media (max-width: 480px) {
+  .logo-carousel--sponsors .carousel-track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+  .logo-carousel--sponsors .carousel-track > li { min-width: auto; }
+}
+
 .home-page a.logo-tile,
 .home-page a.logo-tile:hover {
   display: block;
@@ -1079,6 +1090,19 @@ main i {
   border-radius: var(--radius);
 }
 .home-page .fb-tile img { width: 96px; height: 96px; border: 0; filter: brightness(0) invert(1); }
+
+/* winners box (home page): the Google Sheet under the Facebook box. a sheet
+   is white with colored cells, so it is NOT inverted like the calendar */
+.fundraiser-winners {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: var(--page-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.home-page .fundraiser-winners h3 { margin: 0 0 0.75rem; text-align: center; }
+.fundraiser-winners .responsive-iframe-container { max-width: none; }
+.responsive-iframe-container .deferred-embed--sheet iframe { filter: none; }
 
 /* email box at the end of the fundraiser: the green-edged box from the Team
    page's Fundraisers section, centered text, the email as a green pill */

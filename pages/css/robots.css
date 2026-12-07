@@ -108,10 +108,17 @@ main table {
   margin: 1rem 0;
 }
 
+/* 8 robots max: 4 across x 2 rows on wide screens, 2 across x 4 rows when
+   it gets narrow. never auto-fill, so there's no 5 + 3 (or 5 + 2) split.
+   the cards just scale with the column */
 main table tbody {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.85rem;
+}
+
+@media (max-width: 900px) {
+  main table tbody { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 main table tr { display: contents; }
@@ -141,6 +148,18 @@ main table td img {
 }
 
 main table td picture { display: block; width: 100%; }
+
+/* desktop: the photos are a bit taller than wide and scale with the card,
+   so the cards get longer instead of staying a fixed 220px. when the page is
+   zoomed way out (very wide window) they get longer again.
+   phones keep the fixed 180px height from the media query below */
+@media (min-width: 641px) {
+  main table td img { height: auto; aspect-ratio: 4 / 5; }
+}
+
+@media (min-width: 1600px) {
+  main table td img { aspect-ratio: 3 / 4; }
+}
 
 main table td strong {
   font-size: 1rem;
@@ -208,10 +227,6 @@ main i {
   main,
   .robots-page {
     padding: 1.25rem 0.9rem 2.25rem;
-  }
-
-  main table tbody {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   }
 
   main table td img {
@@ -345,3 +360,64 @@ main .match-credit { margin-top: 1.1rem; text-align: center; color: var(--text);
 
 /* robot grid: the game under the robot's name, then the year close below it */
 main table td .robot-game { color: var(--text); margin-bottom: -0.45rem; }
+
+/* ==========================================================
+   AFTERSHOCK: its own full section on the robots page (under the 8 robot
+   grid) and its own page. same look as everything else, just bigger, and
+   the name is set in Orbitron
+   ========================================================== */
+main h1.aftershock-title,
+.robots-page h1.aftershock-title {
+  font-family: var(--font-aftershock);
+  font-weight: 900;
+  font-size: clamp(2.2rem, 1.2rem + 4.5vw, 3.6rem);
+  letter-spacing: 0.1em;
+  line-height: 1.1;
+}
+
+/* the robot page title keeps its second line ("T-Shirt Cannon") in the normal font */
+.robots-page h1.aftershock-title span + span {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.1rem, 0.9rem + 1vw, 1.5rem);
+  letter-spacing: normal;
+  margin-top: 0.35rem;
+}
+
+.aftershock-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: clamp(0.75rem, 2vw, 1.25rem);
+  background: var(--panel);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  text-align: center;
+  transition: border-color 0.1s ease;
+}
+
+/* it's a link, so undo the body-copy link look (underline, green fill on hover) */
+main a.aftershock-card { color: var(--text); text-decoration: none; max-width: 720px; }
+main a.aftershock-card:hover { background: var(--panel); color: var(--text); border-color: var(--green); }
+
+.aftershock-card picture { display: block; width: 100%; }
+
+.aftershock-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 3px;
+  background: #ddd;
+}
+
+.aftershock-card strong {
+  font-family: var(--font-aftershock);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size: 1.25rem;
+  color: var(--green);
+}

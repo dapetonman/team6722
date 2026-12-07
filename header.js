@@ -51,6 +51,7 @@
 
   /*robots dropdown that was permanantly borrowed from "le Cheesy" (every robot links to its info page) */
   var ROBOTS = [
+    ["aftershock", "Aftershock", "font-aftershock"],
     ["sherman", "Sherman (2026)"],
     ["trident", "Trident (2025)"],
     ["maestro", "Maestro (2024)"],
@@ -62,7 +63,8 @@
   ];
 
   var robotItems = ROBOTS.map(function (r) {
-    return '<li><a href="' + base + "pages/robots/" + r[0] + '.html">' + r[1] + "</a></li>";
+    var cls = r[2] ? ' class="' + r[2] + '"' : "";
+    return '<li><a' + cls + ' href="' + base + "pages/robots/" + r[0] + '.html">' + r[1] + "</a></li>";
   }).join("");
 
   /* slim almost like a marquee banner at top of page, "LIGHT IT UP" and is technically named a "jumbotron" by what ahlgrim said before*/
@@ -345,8 +347,9 @@
   });
 
   /* ---------- the nav flash ----------
-     only "All Robots" (ALL ROBOTS) and "Sponsor" (WE LOVE OUR SPONSORS!) get
-     it: the screen blinks white, drops to deep purple with the words, then the
+     only "All Robots" (ALL ROBOTS), "Sponsor" (WE LOVE OUR SPONSORS!) and
+     Aftershock (AFTERSHOCK, in Orbitron, from the menu or the robots page) get
+     it: the screen fades to deep purple with the words, then the
      page changes (~0.5 s). every other link goes to its page instantly.
      only ever animates opacity, so its free. */
   (function () {
@@ -358,8 +361,10 @@
     // the menu lives in <body> (moved above), so listen on the document and
     // only react to links in the bar or the menu
     document.addEventListener("click", function (e) {
+      if (!e.target.closest) return;
+      var aftershockCard = e.target.closest("a.aftershock-card");
       if (
-        !e.target.closest ||
+        !aftershockCard &&
         !(slot.contains(e.target) || (nav && nav.contains(e.target)))
       ) return;
       if (
@@ -376,7 +381,11 @@
 
       var words = "";
       var wait = 0;
-      if (a.getAttribute("data-nav") === "robots") {
+      var textClass = "";
+      if (a.classList.contains("font-aftershock") || a.classList.contains("aftershock-card")) {
+        words = "AFTERSHOCK";
+        textClass = "nav-flash-text--aftershock";
+      } else if (a.getAttribute("data-nav") === "robots") {
         words = "ALL ROBOTS";
       } else if (a.classList.contains("nav-cta")) {
         words = "WE LOVE OUR SPONSORS!";
@@ -389,16 +398,16 @@
       if (!document.body.animate) return; // no web animations api, just go
       e.preventDefault();
       flashing = true;
-      flash(url, words, wait);
+      flash(url, words, wait, textClass);
     });
 
-    function flash(url, words, wait) {
+    function flash(url, words, wait, textClass) {
       var box = document.createElement("div");
       box.className = "nav-flash";
       var text = null;
       if (words) {
         text = document.createElement("span");
-        text.className = "nav-flash-text";
+        text.className = "nav-flash-text" + (textClass ? " " + textClass : "");
         text.textContent = words;
         box.appendChild(text);
       }
@@ -406,14 +415,13 @@
 
       var go = function () { location.href = url; };
 
-      // phase 1: white blink in
-      var blink = box.animate(
+      // no white blink: the deep purple screen fades straight in with the words
+      var fade = box.animate(
         [{ opacity: 0 }, { opacity: 1 }],
         { duration: 80, easing: "linear", fill: "forwards" }
       );
 
-      blink.finished.then(function () {
-        box.classList.add("nav-flash--deep"); // phase 2: deep purple
+      fade.finished.then(function () {
         if (text) {
           text.animate(
             [{ opacity: 0, transform: "scale(0.88)" }, { opacity: 1, transform: "none" }],

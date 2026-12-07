@@ -13,6 +13,17 @@
    ========================================================== */
 
 /* ---------- le fonts ---------- */
+/* Orbitron (Google Fonts, OFL), self hosted since the CSP only allows our own fonts.
+   only used for the AFTERSHOCK name (nav list, robots page, its own page) */
+@font-face {
+  font-family: "Orbitron";
+  src: url("../../assets/font/orbitron.woff2") format("woff2"),
+       url("/assets/font/orbitron.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 @font-face {
   font-family: "ROBO";
   src: url("../../assets/font/ROBO.woff2") format("woff2"),
@@ -44,6 +55,7 @@
   --radius: 4px;        /* boxes are only lightly rounded, i hate the old sites formatting */
   --font-display: "ROBO", "Roboto", Arial, Helvetica, sans-serif;
   --font-body: "Roboto", "ROBO", Arial, Helvetica, sans-serif;
+  --font-aftershock: "Orbitron", "ROBO", Arial, Helvetica, sans-serif;
   --bar-h: 74px;        /* how tall the bar is. the logo is 2.3x this and hangs out the bottom of it */
   --bar-h-shrink: 56px; /* same thing, but after u scroll down and the bar eats itself */
   --marquee-h: 26px;  
@@ -492,6 +504,13 @@ h1, h2, h3, h4, h5, h6 {
 
 .dropdown a { text-align: center; }
 
+/* aftershock gets its own font in the robot list */
+.dropdown a.font-aftershock {
+  font-family: var(--font-aftershock);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
 /* #main-nav in the selector so it beats "#main-nav a { color: white }" */
 #main-nav .dropdown a:hover,
 #main-nav .dropdown a:focus-visible {
@@ -936,8 +955,8 @@ main table td a.card-link:hover { background: transparent; }
 
 
 /* ==========================================================
-   NAV FLASH, the screen blinks when u click a nav link (header.js drives it).
-   white blink first, then deep purple + the words in the middle. it only ever
+   NAV FLASH, the screen changes when u click a nav link (header.js drives it).
+   deep purple + the words in the middle, no white blink anymore. it only ever
    animates opacity, so it costs nothing even on the slow laptops
    ========================================================== */
 .nav-flash {
@@ -947,12 +966,10 @@ main table td a.card-link:hover { background: transparent; }
   display: grid;
   place-items: center;
   padding: 1rem;
-  background: #ffffff;
+  background: var(--page-bg);
   opacity: 0;
   pointer-events: none;
 }
-
-.nav-flash--deep { background: var(--page-bg); }
 
 .nav-flash-text {
   font-family: var(--font-display);
@@ -962,6 +979,13 @@ main table td a.card-link:hover { background: transparent; }
   text-align: center;
   text-transform: uppercase;
   color: var(--green);
+}
+
+/* the AFTERSHOCK flash uses its own font */
+.nav-flash-text--aftershock {
+  font-family: var(--font-aftershock);
+  font-weight: 900;
+  letter-spacing: 0.12em;
 }
 
 /* ==========================================================
