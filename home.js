@@ -1,3 +1,15 @@
+(function () {
+  var root = document.documentElement;
+  var lastWidth = 0;
+  function setVh() {
+    if (window.innerWidth === lastWidth) return;
+    lastWidth = window.innerWidth;
+    root.style.setProperty("--vh100", window.innerHeight + "px");
+  }
+  setVh();
+  window.addEventListener("resize", setVh, { passive: true });
+})();
+
 /* Hero video: always autoplays (no user play/pause), except on slow or
    data-saving connections, where the poster image stays instead. */
 (function () {

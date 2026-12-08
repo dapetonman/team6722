@@ -95,7 +95,12 @@ body {
   line-height: 1.6;
 }
 
-body.nav-open { overflow: hidden; }
+/* scroll lock while the menu is open. it goes on <html>, NOT <body>: hidden
+   overflow on body turns body into its own scroll box, the sticky header then
+   sticks to that instead of the screen, and the marquee jumps off the top as
+   soon as the page has been scrolled (the fixed bar stays, so it looked like
+   the bar was hiding the marquee) */
+html:has(body.nav-open) { overflow: hidden; }
 
 /* every heading uses the ROBO display font with no exceptions, so the
    fonts always match from page to page. or else, times new roman will haunt my dreams. */

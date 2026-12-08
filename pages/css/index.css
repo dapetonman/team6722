@@ -120,7 +120,7 @@
      90px = where the hero starts (marquee + bar), 230px = that plus the
      ~115px down to the green line and a small gap */
   min-height: max(360px, calc(100vh - 230px));
-  min-height: max(360px, calc(100svh - 230px));
+  min-height: max(360px, calc(var(--vh100, 100svh) - 230px));
   background: #000;
   display: flex;
   flex-direction: column;
@@ -646,7 +646,7 @@
     width: 100%;
     aspect-ratio: 9 / 16;
     max-height: calc(100vh - var(--marquee-h) - var(--bar-h));
-    max-height: calc(100dvh - var(--marquee-h) - var(--bar-h));
+    max-height: calc(var(--vh100, 100svh) - var(--marquee-h) - var(--bar-h));
   }
 }
 
@@ -753,6 +753,7 @@ main i {
 .responsive-iframe-container iframe {
   width: 100%;
   height: clamp(420px, 70vh, 600px);
+  height: clamp(420px, calc(var(--vh100, 100svh) * 0.7), 600px);
   border: 3px solid var(--green);
   border-radius: var(--radius);
   background: #ffffff;
@@ -806,7 +807,7 @@ main i {
     /* starts right at the bar's bottom edge (the phone bar is shorter) */
     margin-top: var(--bar-h);
     min-height: calc(100vh - var(--marquee-h) - var(--bar-h));
-    min-height: calc(100svh - var(--marquee-h) - var(--bar-h));
+    min-height: calc(var(--vh100, 100svh) - var(--marquee-h) - var(--bar-h));
   }
   .hero-text { padding-bottom: 3.75rem; } /* room for the arrow */
 }
