@@ -3,8 +3,9 @@
   Strict-Transport-Security: max-age=31536000
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
+  Cross-Origin-Opener-Policy: same-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; style-src 'self'; style-src-attr 'none'; img-src 'self' data:; font-src 'self'; media-src 'self'; frame-src https://www.youtube.com https://calendar.google.com https://docs.google.com; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com https://docs.google.com https://*.googleusercontent.com; style-src 'self'; style-src-attr 'none'; img-src 'self' data:; font-src 'self'; media-src 'self'; frame-src https://www.youtube.com https://calendar.google.com; upgrade-insecure-requests
 
 /*.webm
   Cache-Control: public, max-age=2592000
@@ -12,10 +13,23 @@
 /*.mp4
   Cache-Control: public, max-age=2592000
 
+# images: 30 days. their file names have no version number, so if you
+# REPLACE an image under the same name, visitors can see the old one for up
+# to 30 days (give the new one a new file name to show it right away)
 /images/*
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=2592000
 
 /assets/font/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# CSS and JS are kept for a year without re-checking. this ONLY works because
+# every page links them with a version number (header.css?v=1, header.js?v=22).
+# whenever you edit a .css or .js file, bump its ?v= number on EVERY page that
+# links it, or visitors keep the old copy for up to a year.
+/pages/css/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/*.js
   Cache-Control: public, max-age=31536000, immutable
 
 https://:project.pages.dev/*

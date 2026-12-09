@@ -8,7 +8,8 @@
    ========================================================== */
 (function () {
   var reduced = window.matchMedia &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      document.documentElement.classList.contains("lite");
   if (reduced || !window.IntersectionObserver) return;
 
   var targets = document.querySelectorAll("[data-reveal]");

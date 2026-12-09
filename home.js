@@ -1,3 +1,20 @@
+/* things that measure the page once it has loaded go through here: they all
+   run right after the browser's first layout (measuring is free then), ALL
+   the measuring first, then ALL the changes. measuring right after a change
+   makes the browser lay the page out again on the spot (a "forced reflow"),
+   so mixing them turned into long tasks on slow phones.
+   use: afterFirstLayout(function () { var x = measure(); return function () { change(x); }; }); */
+var afterFirstLayout = (function () {
+  var reads = [];
+  requestAnimationFrame(function () {
+    setTimeout(function () {
+      reads.map(function (read) { return read(); })
+        .forEach(function (write) { if (write) write(); });
+    }, 0);
+  });
+  return function (read) { reads.push(read); };
+})();
+
 (function () {
   var root = document.documentElement;
   var lastWidth = 0;
@@ -6,7 +23,16 @@
     lastWidth = window.innerWidth;
     root.style.setProperty("--vh100", window.innerHeight + "px");
   }
-  setVh();
+  // first measure after the first layout (see afterFirstLayout): reading
+  // innerHeight while the page is still being built forced an early full
+  // layout. until then the CSS fallback (100svh) is the same height anyway.
+  afterFirstLayout(function () {
+    var w = window.innerWidth, h = window.innerHeight;
+    return function () {
+      lastWidth = w;
+      root.style.setProperty("--vh100", h + "px");
+    };
+  });
   window.addEventListener("resize", setVh, { passive: true });
 })();
 
@@ -32,6 +58,10 @@
   }
 
   function slowConnection() {
+    // low-end phones (2 GB of memory or less, Chrome/Android report this):
+    // decoding a looping video the whole time eats their CPU and battery,
+    // so they keep the poster, which is the same first frame
+    if (navigator.deviceMemory && navigator.deviceMemory <= 2) return true;
     var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
     if (!c) return false;
     if (c.saveData) return true;
@@ -63,7 +93,7 @@
   }
 
   if (slowConnection()) {
-    console.log("[hero video] skipped: slow connection");
+    console.log("[hero video] skipped: slow connection or low-end device");
     return;
   }
 
@@ -113,7 +143,8 @@
 (function () {
   var hero = document.querySelector(".hero");
   if (!hero || (window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      document.documentElement.classList.contains("lite"))) return;
   hero.classList.add("hero-anim");
   function show() { hero.classList.add("hero-in"); }
   document.addEventListener("intro-finished", show, { once: true });
@@ -137,7 +168,8 @@
   }
 
   if (!splash || !from || !to || !from.animate ||
-      (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+      (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      document.documentElement.classList.contains("lite"))) {
     finish();
     return;
   }
@@ -215,12 +247,23 @@
       return track.clientWidth + gap;
     }
 
-    function update() {
-      var overflow = track.scrollWidth - track.clientWidth > 2;
-      prev.hidden = !overflow;
-      next.hidden = !overflow;
-      prev.disabled = track.scrollLeft <= 2;
-      next.disabled = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
+    // measure() only reads, apply() only writes, so the first check can do
+    // every carousel's reads before any writes (see afterFirstLayout)
+    function measure() {
+      return {
+        overflow: track.scrollWidth - track.clientWidth > 2,
+        atStart: track.scrollLeft <= 2,
+        atEnd: track.scrollLeft >= track.scrollWidth - track.clientWidth - 2
+      };
+    }
+
+    function update() { apply(measure()); }
+
+    function apply(m) {
+      prev.hidden = !m.overflow;
+      next.hidden = !m.overflow;
+      prev.disabled = m.atStart;
+      next.disabled = m.atEnd;
       // a disabled button drops keyboard focus; move it to the other arrow
       if (document.activeElement === document.body || document.activeElement === null) {
         if (lastArrow === prev && prev.disabled && !next.disabled) next.focus();
@@ -232,9 +275,17 @@
     prev.addEventListener("click", function () { lastArrow = prev; track.scrollBy({ left: -step() }); });
     next.addEventListener("click", function () { lastArrow = next; track.scrollBy({ left: step() }); });
     track.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update, { passive: true });
-    // first check on the next frame so it doesn't force an early layout
-    requestAnimationFrame(update);
+    // resizes (phones fire some while loading): one check, after layout
+    var resizePending = false;
+    window.addEventListener("resize", function () {
+      if (resizePending) return;
+      resizePending = true;
+      requestAnimationFrame(function () {
+        setTimeout(function () { resizePending = false; update(); }, 0);
+      });
+    }, { passive: true });
+    // first check after the first layout, with the other measurements
+    afterFirstLayout(function () { var m = measure(); return function () { apply(m); }; });
   });
 })();
 
@@ -243,7 +294,8 @@
    logos, since FIRST's brand rules forbid animating its logo. */
 (function () {
   var reduced = window.matchMedia &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      document.documentElement.classList.contains("lite");
   if (reduced || !window.IntersectionObserver) return;
 
   var targets = document.querySelectorAll(

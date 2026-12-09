@@ -8,10 +8,10 @@
   <link rel="icon" href="../images/favicon.ico" />
 
   <!-- page styles (header.css first: fonts, tokens, bar, buttons) -->
-  <link rel="stylesheet" href="css/header.css" />
+  <link rel="stylesheet" href="css/header.css?v=2" />
   <link rel="preload" href="../assets/font/ROBO.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="../assets/font/roboto.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="css/index.css" />
+  <link rel="stylesheet" href="css/index.css?v=5" />
 </head>
 
 <body>
@@ -139,7 +139,7 @@
     <!-- team photo and the sponsorship packet, right above the sponsors -->
     <div class="page-photo page-photo--wide">
       <picture>
-        <source type="image/webp" srcset="../images/team/FRC%202026%20Team-960.webp 960w, ../images/team/FRC%202026%20Team.webp 1920w" sizes="(max-width: 1100px) 100vw, 1060px" />
+        <source type="image/avif" srcset="../images/team/FRC%202026%20Team-960.avif 960w, ../images/team/FRC%202026%20Team-1280.avif 1280w, ../images/team/FRC%202026%20Team.avif 1920w" sizes="(max-width: 1100px) 100vw, 1060px" /><source type="image/webp" srcset="../images/team/FRC%202026%20Team-960.webp 960w, ../images/team/FRC%202026%20Team-1280.webp 1280w, ../images/team/FRC%202026%20Team.webp 1920w" sizes="(max-width: 1100px) 100vw, 1060px" />
         <img loading="lazy" decoding="async" src="../images/team/FRC 2026 Team.JPG" width="5356" height="2897" alt="LED Robotics Team 6722" />
       </picture>
     </div>
@@ -157,7 +157,7 @@
         <h3>Ultimate sponsor</h3>
         <ul class="sponsor-grid sponsor-grid--ultimate">
           <li><a href="https://www.alro.com/" target="_blank" rel="noopener">
-            <picture><source type="image/webp" srcset="../images/sponsors/ALRO.webp" /><img loading="lazy" decoding="async" src="../images/sponsors/ALRO.png" width="447" height="447" alt="Alro Steel" /></picture>
+            <picture><source type="image/avif" srcset="../images/sponsors/ALRO.avif" /><source type="image/webp" srcset="../images/sponsors/ALRO.webp" /><img loading="lazy" decoding="async" src="../images/sponsors/ALRO.png" width="447" height="447" alt="Alro Steel" /></picture>
           </a></li>
         </ul>
       </div>
@@ -166,10 +166,10 @@
         <h3>Platinum sponsors</h3>
         <ul class="sponsor-grid">
           <li><a href="https://wkths.pasco.k12.fl.us/" target="_blank" rel="noopener">
-            <picture><source type="image/webp" srcset="../images/sponsors/Ktech-optimized.webp" /><img loading="lazy" decoding="async" src="../images/sponsors/Ktech.png" width="1254" height="1254" alt="Ktech" /></picture>
+            <picture><source type="image/avif" srcset="../images/sponsors/Ktech-optimized.avif" /><source type="image/webp" srcset="../images/sponsors/Ktech-optimized.webp" /><img loading="lazy" decoding="async" src="../images/sponsors/Ktech.png" width="1254" height="1254" alt="Ktech" /></picture>
           </a></li>
           <li><a href="https://iesmissioncritical.com/" target="_blank" rel="noopener">
-            <picture><source type="image/webp" srcset="../images/sponsors/IES-optimized.webp" /><img loading="lazy" decoding="async" src="../images/sponsors/IES.png" width="1254" height="1254" alt="IES Electrical Mission Critical" /></picture>
+            <picture><source type="image/avif" srcset="../images/sponsors/IES-optimized.avif" /><source type="image/webp" srcset="../images/sponsors/IES-optimized.webp" /><img loading="lazy" decoding="async" src="../images/sponsors/IES.png" width="1254" height="1254" alt="IES Electrical Mission Critical" /></picture>
           </a></li>
         </ul>
       </div>
@@ -181,7 +181,7 @@
             <img loading="lazy" decoding="async" src="../images/sponsors/FACTS.png" width="500" height="336" alt="FACTS" />
           </a></li>
           <li><a href="https://www.pascoeducationfoundation.org/" target="_blank" rel="noopener">
-            <picture><source type="image/webp" srcset="../images/sponsors/PascoEDU-New.webp" /><img loading="lazy" decoding="async" src="../images/sponsors/PascoEDU-New.png" width="740" height="414" alt="Pasco Education Foundation" /></picture>
+            <picture><source type="image/avif" srcset="../images/sponsors/PascoEDU-New.avif" /><source type="image/webp" srcset="../images/sponsors/PascoEDU-New.webp" /><img loading="lazy" decoding="async" src="../images/sponsors/PascoEDU-New.png" width="740" height="414" alt="Pasco Education Foundation" /></picture>
           </a></li>
         </ul>
       </div>
@@ -193,7 +193,7 @@
             <img loading="lazy" decoding="async" src="../images/sponsors/SDW.svg" width="512" height="512" alt="SOLIDWORKS" />
           </a></li>
           <li><a href="https://thepartyalchemist.com/" target="_blank" rel="noopener">
-            <picture><source type="image/webp" srcset="../images/sponsors/ThePartyAlc.webp" /><img loading="lazy" decoding="async" src="../images/sponsors/ThePartyAlc.png" width="262" height="225" alt="The Party Alchemist" /></picture>
+            <picture><source type="image/avif" srcset="../images/sponsors/ThePartyAlc.avif" /><source type="image/webp" srcset="../images/sponsors/ThePartyAlc.webp" /><img loading="lazy" decoding="async" src="../images/sponsors/ThePartyAlc.png" width="262" height="225" alt="The Party Alchemist" /></picture>
           </a></li>
         </ul>
       </div>
@@ -202,7 +202,7 @@
         <h3>Bronze sponsors</h3>
         <ul class="sponsor-grid sponsor-grid--single">
           <li><a href="https://bama-fl.org/" target="_blank" rel="noopener">
-            <img loading="lazy" decoding="async" src="../images/sponsors/BAMA.webp" width="300" height="172" alt="BAMA" />
+            <picture class="pic-c"><source type="image/avif" srcset="../images/sponsors/BAMA.avif" /><source type="image/webp" srcset="../images/sponsors/BAMA.webp" /><img loading="lazy" decoding="async" src="../images/sponsors/BAMA.jpg" width="300" height="172" alt="BAMA" /></picture>
           </a></li>
         </ul>
       </div>
@@ -218,7 +218,7 @@
             <img loading="lazy" decoding="async" src="../images/sponsors/Office Depot.png" width="300" height="127" alt="Office Depot" />
           </a></li>
           <li><a href="https://mec1st.com/" target="_blank" rel="noopener">
-            <img loading="lazy" decoding="async" src="../images/sponsors/MEC.webp" width="139" height="144" alt="MEC Manufacturing" />
+            <picture class="pic-c"><source type="image/avif" srcset="../images/sponsors/MEC.avif" /><source type="image/webp" srcset="../images/sponsors/MEC.webp" /><img loading="lazy" decoding="async" src="../images/sponsors/MEC.png" width="139" height="144" alt="MEC Manufacturing" /></picture>
           </a></li>
         </ul>
       </div>
@@ -230,8 +230,8 @@
   </main>
 
   <!-- Shared bar (marquee, logo, nav, socials) -->
-  <script src="../header.js?v=22"></script>
+  <script src="../header.js?v=26"></script>
   <script src="../footer.js?v=2"></script>
-  <script src="../reveal.js?v=1"></script>
+  <script src="../reveal.js?v=2"></script>
 </body>
 </html>

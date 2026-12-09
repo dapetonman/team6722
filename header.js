@@ -17,6 +17,25 @@
 (function () {
   "use strict";
 
+  /* LITE MODE, for weak devices: phones with 2 GB of memory or less, or a CPU
+     with 2 cores or fewer. adds html.lite, and the pages then skip the extra
+     animations (home intro logo flight, hero text rising, fade-ins on scroll)
+     so the content just shows up, and the marquee waits until the visitor
+     touches/scrolls/moves the mouse before it starts. normal devices: no change. */
+  var device = window.navigator || {};
+  if ((device.deviceMemory && device.deviceMemory <= 2) ||
+      (device.hardwareConcurrency && device.hardwareConcurrency <= 2)) {
+    document.documentElement.classList.add("lite");
+  }
+
+  /* run fn right AFTER the browser's next layout. measuring then is nearly
+     free; measuring earlier (even inside requestAnimationFrame, which runs
+     BEFORE layout) makes the browser lay out the whole page early, on the
+     spot, which is a "forced reflow" and showed up as a long task. */
+  function afterLayout(fn) {
+    requestAnimationFrame(function () { setTimeout(fn, 0); });
+  }
+
   var slot = document.getElementById("site-header");
   if (!slot) return;
 
@@ -81,6 +100,9 @@
     "<span>" + marqueeHalf + "</span><span>" + marqueeHalf + "</span>" +
     "</div></div>" +
     '<header class="topbar">' +
+    /* the bar's background, its own layer so the shrink can squash it with a
+       GPU transform instead of re-laying-out the bar every frame */
+    '<span class="topbar-bg" aria-hidden="true"></span>' +
     /* the brand: LED + logo + ROBOTICS. .brand is absolutely centered so the logo
        aint never drifting off the middle of the screen, no matter how wide u make it. */
     '<a class="brand" href="' + base + 'index.html" aria-label="LED Robotics home">' +
@@ -124,18 +146,106 @@
     var copies = track ? track.children : null;
     if (!marquee || !track || !copies || copies.length < 2) return;
 
+    /* the marquee is the only thing that keeps redrawing an idle page, so it
+       is kept as cheap as possible:
+       - 30 fps instead of 60: at full speed it moves in steps (steps() easing),
+         which halves the frames the GPU has to draw. it scrolls ~55px a second,
+         so each step is under 2px and still reads as smooth.
+       - after IDLE_MS with no scrolling / mouse / touch / keys it coasts to a
+         stop over RAMP_MS, and an idle page draws nothing at all. any activity
+         speeds it back up over RAMP_MS.
+       - same coast-down when the window or tab isn't the active one, and the
+         same speed-up when you come back. */
+    var IDLE_MS = 15000;
+    var RAMP_MS = 2000;
+    var FPS = 30;
+
     var repeats = 9;
     var resizeFrame = 0;
     var animation = null;
+    var stepEasing = "linear";
+    var speed = 1;        // current playback rate, 0 (stopped) .. 1 (full)
+    var target = 1;       // where the ramp is heading
+    var ramp = null;      // { from, to, start }
+    var rampFrame = 0;
+    var idleTimer = 0;
+    var lastActive = Date.now();
     var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    // smooth S-curve: no jolt when it starts slowing down or speeding up,
+    // and it settles gently at the end
+    function curve(t) { return 0.5 - 0.5 * Math.cos(Math.PI * t); }
+
+    function applySpeed() {
+      if (!animation) return;
+      if (speed <= 0) {
+        animation.pause();
+        return;
+      }
+      // steps only at full speed: while ramping the steps would turn into
+      // visible jumps, so the 2 s ramps run smooth (linear) instead
+      animation.effect.updateTiming({ easing: speed >= 1 ? stepEasing : "linear" });
+      animation.playbackRate = speed;
+      if (animation.playState !== "running") animation.play();
+    }
+
+    function rampTo(to) {
+      if (!animation || to === target) return;
+      target = to;
+      ramp = { from: speed, to: to, start: performance.now() };
+      if (!rampFrame) rampFrame = requestAnimationFrame(stepRamp);
+    }
+
+    function stepRamp(now) {
+      rampFrame = 0;
+      if (!ramp) return;
+      var t = Math.min(1, (now - ramp.start) / RAMP_MS);
+      speed = ramp.from + (ramp.to - ramp.from) * curve(t);
+      if (t >= 1) { speed = ramp.to; ramp = null; }
+      applySpeed();
+      if (ramp) rampFrame = requestAnimationFrame(stepRamp);
+    }
+
+    // window/tab in use? (focus inside an embedded calendar or video still
+    // counts as this window being active)
+    function windowActive() {
+      return !document.hidden && document.hasFocus();
+    }
+
+    function checkIdle() {
+      idleTimer = 0;
+      var left = IDLE_MS - (Date.now() - lastActive);
+      if (left > 0) { idleTimer = setTimeout(checkIdle, left); return; }
+      rampTo(0);
+    }
+
+    function onActivity(e) {
+      // just moving the mouse over a window you're not using doesn't count
+      if (e && e.type === "pointermove" && !document.hasFocus()) return;
+      lastActive = Date.now();
+      if (!idleTimer) idleTimer = setTimeout(checkIdle, IDLE_MS);
+      if (!document.hidden) rampTo(1);
+    }
+
+    function onWindowChange() {
+      // wait a tick: when focus moves into an embed, blur fires first
+      setTimeout(function () {
+        if (windowActive()) onActivity();
+        else rampTo(0);
+      }, 0);
+    }
 
     function animate(copyWidth) {
       if (animation) animation.cancel();
+      animation = null;
       if (reducedMotion.matches || !track.animate) return;
+      var duration = Math.max(8, copyWidth / 55) * 1000;
+      stepEasing = "steps(" + Math.round(duration / 1000 * FPS) + ")";
       animation = track.animate(
         [{ transform: "translateX(0)" }, { transform: "translateX(-50%)" }],
-        { duration: Math.max(8, copyWidth / 55) * 1000, easing: "linear", iterations: Infinity }
+        { duration: duration, easing: stepEasing, iterations: Infinity }
       );
+      applySpeed(); // keep the current state (e.g. stopped) after a resize
     }
 
     function fit() {
@@ -156,19 +266,40 @@
     }
 
     function scheduleFit() {
-      if (resizeFrame) cancelAnimationFrame(resizeFrame);
-      resizeFrame = requestAnimationFrame(fit);
+      if (resizeFrame) return; // one measure per frame is plenty
+      resizeFrame = 1;
+      afterLayout(function () { resizeFrame = 0; fit(); });
     }
 
-    // measure on the next frame, not right after building the bar, so the
-    // browser isn't forced to lay out the page early (a forced reflow)
+    // measure after the first layout, not right after building the bar, so the
+    // browser isn't forced to lay out the page early (a forced reflow).
+    // document.fonts.ready is only touched then too: just reading it while the
+    // page is still being built makes Chrome lay out the whole page on the
+    // spot (~50 ms on a slow phone).
     scheduleFit();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleFit);
+    afterLayout(function () {
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleFit);
+    });
     if (reducedMotion.addEventListener) reducedMotion.addEventListener("change", scheduleFit);
     if (window.ResizeObserver) {
       new window.ResizeObserver(scheduleFit).observe(marquee);
     } else {
       window.addEventListener("resize", scheduleFit, { passive: true });
+    }
+
+    // activity: cheap listeners, they only store a time (and restart the
+    // marquee if it had stopped)
+    ["scroll", "wheel", "pointerdown", "pointermove", "touchstart", "keydown"].forEach(function (type) {
+      window.addEventListener(type, onActivity, { passive: true });
+    });
+    window.addEventListener("focus", onWindowChange);
+    window.addEventListener("blur", onWindowChange);
+    document.addEventListener("visibilitychange", onWindowChange);
+    idleTimer = setTimeout(checkIdle, IDLE_MS);
+    // opened in a background tab, or lite mode: start stopped, and the first
+    // scroll/touch/mouse move ramps it up
+    if (document.hidden || document.documentElement.classList.contains("lite")) {
+      speed = 0; target = 0;
     }
   })();
 
@@ -205,8 +336,23 @@
   }
 
   // shrink the bar on scroll.
+  // home page: while the intro logo is flying up into the bar, the bar stays
+  // full size (the flight is aimed at the full-size logo; shrinking mid-flight
+  // made it land big and then snap small). once it lands ("intro-finished",
+  // from home.js), the bar shrinks normally if the page is scrolled down.
+  var introRunning = !!document.querySelector(".intro-splash");
   function onScroll() {
+    if (introRunning) return;
     topbar.classList.toggle("shrink", window.scrollY > 120);
+  }
+  if (introRunning) {
+    var endIntro = function () {
+      if (!introRunning) return;
+      introRunning = false;
+      afterLayout(onScroll); // the intro was just removed: measure after layout
+    };
+    document.addEventListener("intro-finished", endIntro, { once: true });
+    setTimeout(endIntro, 3000); // safety net if home.js never runs
   }
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();

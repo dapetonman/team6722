@@ -58,6 +58,8 @@
 @media (prefers-reduced-motion: reduce) {
   .intro-splash { display: none; animation: none; }
 }
+/* lite mode (weak devices, see header.js): no intro either */
+.lite .intro-splash { display: none; animation: none; }
 
 /* ---------- page column (the purple cards/card on the deep purple backdrop) ---------- */
 .home-page {
@@ -1069,7 +1071,11 @@ main i {
   border-radius: var(--radius);
 }
 .fundraiser-pay-text { flex: 1 1 260px; min-width: 0; }
-.home-page .fundraiser h3 {
+/* box titles: h3 on the sponsor page; on the home page they're h2 (right
+   under the section's h1, so screen readers don't see a skipped level) with
+   .fundraiser-subhead keeping this same look */
+.home-page .fundraiser h3,
+.home-page .fundraiser .fundraiser-subhead {
   margin: 0 0 0.4rem;
   font-family: var(--font-display);
   text-transform: uppercase;
@@ -1092,8 +1098,11 @@ main i {
 }
 .home-page .fb-tile img { width: 96px; height: 96px; border: 0; filter: brightness(0) invert(1); }
 
-/* winners box (home page): the Google Sheet under the Facebook box. a sheet
-   is white with colored cells, so it is NOT inverted like the calendar */
+/* ---------- winners board (home page, built by winners.js) ----------
+   one card per day, straight from the sheet. drawn days: green edge, the
+   winner's name big, ticket + who sold it underneath. the next day to be
+   drawn gets an "Up next" chip, the rest are dimmed until their turn.
+   4 across on desktop, 3 on tablets, 2 on phones. */
 .fundraiser-winners {
   margin-top: 1rem;
   padding: 1rem;
@@ -1101,9 +1110,122 @@ main i {
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
-.home-page .fundraiser-winners h3 { margin: 0 0 0.75rem; text-align: center; }
-.fundraiser-winners .responsive-iframe-container { max-width: none; }
-.responsive-iframe-container .deferred-embed--sheet iframe { filter: none; }
+/* "Winners": the board's title, bigger and green so it reads as the
+   headline of the box */
+.home-page .fundraiser .winners-title {
+  margin: 0 0 0.35rem;
+  text-align: center;
+  font-size: clamp(1.7rem, 1.25rem + 1.8vw, 2.4rem);
+  color: var(--green);
+}
+.home-page .winners-status {
+  margin: 0 0 0.9rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.home-page .winners-status:empty { display: none; }
+.winners-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+@media (max-width: 900px) { .winners-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) {
+  .winners-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* no room for 3 chips' worth of text: the dimmed card already says "coming up" */
+  .is-upcoming .winner-chip { display: none; }
+}
+
+.winner-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+  padding: 0.75rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.winner-card.is-drawn { border: 2px solid var(--green); padding: calc(0.75rem - 1px); }
+.winner-card.is-next { border: 2px dashed var(--green); padding: calc(0.75rem - 1px); }
+.winner-card.is-upcoming { background: transparent; }
+.winner-card.is-upcoming > * { opacity: 0.7; }
+
+.winner-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+.winner-day {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.winner-chip {
+  padding: 0.1rem 0.45rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+.is-drawn .winner-chip { color: #111111; background: var(--green); border-color: var(--green); }
+.is-next .winner-chip { color: var(--green); border-color: var(--green); }
+
+.home-page .winner-prize {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  line-height: 1.15;
+}
+.winner-amount {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  color: var(--text);
+}
+.is-top .winner-amount { color: var(--green); } /* the biggest prize(s) */
+.winner-store { font-size: 0.9rem; color: var(--text); overflow-wrap: anywhere; }
+
+.winner-who {
+  margin-top: auto; /* names line up along the bottom of each row */
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--border);
+}
+.home-page .winner-who p { margin: 0; }
+.home-page .winner-name {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.home-page .winner-meta {
+  display: flex;
+  flex-direction: column;
+  margin-top: 0.15rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.winner-seller { overflow-wrap: anywhere; }
+.home-page .winner-wait { font-size: 0.9rem; color: var(--muted); font-style: italic; }
+
+/* a new winner arrives while the page is open: the card glows once */
+@media (prefers-reduced-motion: no-preference) {
+  .winner-card.is-new { animation: winner-new 1.6s ease-out 2; }
+}
+@keyframes winner-new {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(39, 245, 37, 0); }
+  35% { box-shadow: 0 0 0 6px rgba(39, 245, 37, 0.45); }
+}
 
 /* email box at the end of the fundraiser: the green-edged box from the Team
    page's Fundraisers section, centered text, the email as a green pill */

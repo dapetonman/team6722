@@ -42,6 +42,13 @@
   font-display: swap;
 }
 
+/* ---------- image wrapper for AVIF/WebP + old-browser fallback ----------
+   <picture class="pic-c"> lets the browser pick AVIF/WebP/PNG without the
+   wrapper itself taking part in the layout: the <img> inside is laid out
+   exactly as if the <picture> wasn't there */
+.pic-c { display: contents; }
+.pic-c > source { display: none; } /* or they count as (empty) flex items and add gaps */
+
 /* ---------- color tokens (single source for the whole site so like, if this is gone, website is a goner.) ---------- */
 :root {
   --page-bg: #2a0d3f;   /* screen backdrop + top bar (deep purple) */
@@ -58,6 +65,8 @@
   --font-aftershock: "Orbitron", "ROBO", Arial, Helvetica, sans-serif;
   --bar-h: 74px;        /* how tall the bar is. the logo is 2.3x this and hangs out the bottom of it */
   --bar-h-shrink: 56px; /* same thing, but after u scroll down and the bar eats itself */
+  --bar-k: 0.7568;      /* --bar-h-shrink / --bar-h (56 / 74). CSS can't divide px by px,
+                           so if u change either height, redo this number too */
   --marquee-h: 26px;  
 }
 
@@ -174,13 +183,32 @@ h1, h2, h3, h4, h5, h6 {
   width: 100%;
   min-height: var(--bar-h);
   --logo-h: calc(var(--bar-h) * 2.3);
-  background: var(--page-bg);
+  --logo-gap: var(--logo-h); /* width of the bite in the bottom line */
   color: var(--text);
   font-family: var(--font-display);
   text-transform: uppercase;
   padding: 0 1.1rem;
-  transition: min-height 0.15s ease;
+  /* the bar box itself never changes size (so shrinking never re-lays-out
+     anything). the background is .topbar-bg below, and the bar lets clicks
+     through so the strip it frees up when it shrinks stays clickable. */
+  pointer-events: none;
 }
+.topbar > * { pointer-events: auto; }
+
+/* SHRINK ON SCROLL, cheap version: same look as before (bar squashes from
+   --bar-h to --bar-h-shrink in 0.15s, logo shrinks with it), but done with
+   transforms only, which the GPU does without redrawing anything: the
+   background squashes up, the line, hamburger and words slide up, and the
+   logo (shadow and all) scales down from its top edge. */
+.topbar-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--page-bg);
+  transform-origin: top;
+  transition: transform 0.15s ease;
+}
+.topbar.shrink .topbar-bg { transform: scaleY(var(--bar-k)); }
 
 /* the bottom line of the bar, drawn by hand instead of a border so we can bite a
    chunk out of it where the big logo sits: the line stops dead on either side of
@@ -197,10 +225,24 @@ h1, h2, h3, h4, h5, h6 {
   background: var(--purple);
 }
 
-.topbar::after { left: 0; right: calc(50% + var(--logo-h) / 2 + 10px); }
-.topbar::before { right: 0; left: calc(50% + var(--logo-h) / 2 + 10px); }
+.topbar::after { left: 0; right: calc(50% + var(--logo-gap) / 2 + 10px); }
+.topbar::before { right: 0; left: calc(50% + var(--logo-gap) / 2 + 10px); }
 
-.topbar.shrink { --bar-h: var(--bar-h-shrink); }
+.topbar::before,
+.topbar::after,
+.brand-word,
+#logo { transition: transform 0.15s ease; }
+
+/* --bar-h stays the full height; these move things to where the small bar is */
+.topbar.shrink { --logo-gap: calc(var(--bar-h-shrink) * 2.3); --bar-d: calc(var(--bar-h-shrink) - var(--bar-h)); }
+.topbar.shrink::before,
+.topbar.shrink::after { transform: translateY(var(--bar-d)); }
+/* the words also slide in toward the logo by however much it got narrower */
+.topbar.shrink { --word-in: calc((var(--logo-h) - var(--logo-gap)) / 2); }
+.topbar.shrink .brand-word:first-child { transform: translate(var(--word-in), calc(-50% + var(--bar-d) / 2)); }
+.topbar.shrink .brand-word:last-child { transform: translate(calc(var(--word-in) * -1), calc(-50% + var(--bar-d) / 2)); }
+.topbar.shrink #logo { transform: scale(var(--bar-k)); }
+.topbar.shrink #nav-button { transform: translateY(calc(var(--bar-d) / 2)); }
 
 /* brand: THE LOGO IS WHAT GETS CENTERED, at exactly 50% of the screen, and the
    two words hang off either side of it. centering the whole LED + logo + ROBOTICS
@@ -253,7 +295,7 @@ h1, h2, h3, h4, h5, h6 {
   background: none;
   padding: 0;
   filter: drop-shadow(0 6px 9px rgba(0, 0, 0, 0.55));
-  transition: width 0.15s ease, height 0.15s ease;
+  transform-origin: 50% 0; /* shrinks toward the top of the bar */
 }
 
 #logo.logo-hidden { visibility: hidden; }
@@ -368,20 +410,23 @@ h1, h2, h3, h4, h5, h6 {
   overflow-y: auto;
   background: var(--page-bg);
   border-left: 3px solid var(--green);
-  transform: translateX(105%);
+  /* pushed far enough right that its shadow is off screen too */
+  transform: translateX(calc(100% + 60px));
   visibility: hidden;
-  transition: transform 0.25s ease, visibility 0.25s ease, box-shadow 0.25s ease;
+  /* only the slide is animated. the shadow is always there (hidden along with
+     the panel when it's closed) and just rides along, so the GPU moves one
+     ready-made picture instead of redrawing a fading shadow every frame */
+  transition: transform 0.25s ease, visibility 0.25s ease;
   /* header.js moves this into <body>: above the header (1000) and the home
      intro splash (5000), below the nav flash (6000) */
   z-index: 5500;
-  box-shadow: none;
+  box-shadow: -18px 0 36px rgba(0, 0, 0, 0.6);
 }
 
 /* open state: slide in and cast a left-side shadow over the page/marquee */
 #main-nav.open {
   transform: none;
   visibility: visible;
-  box-shadow: -18px 0 36px rgba(0, 0, 0, 0.6);
 }
 #main-nav > ul {
   display: flex;
@@ -537,7 +582,7 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: 4px;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background 0.1s ease, border-color 0.1s ease;
+  transition: background 0.1s ease, border-color 0.1s ease, transform 0.15s ease;
 }
 
 /* same hover as every button: white fill, white outline, black lines, 0.1s */
@@ -584,12 +629,12 @@ h1, h2, h3, h4, h5, h6 {
    into the hamburger, at any phone width. the bar stays fat enough that the
    logo is still huge. logo never stops being 2.3x the bar. */
 @media (max-width: 640px) {
-  :root { --bar-h: 62px; --bar-h-shrink: 50px; }
+  :root { --bar-h: 62px; --bar-h-shrink: 50px; --bar-k: 0.8065; } /* 50 / 62 */
   .brand-word { display: none; }
 }
 
 @media (max-width: 430px) {
-  :root { --bar-h: 56px; --bar-h-shrink: 46px; }
+  :root { --bar-h: 56px; --bar-h-shrink: 46px; --bar-k: 0.8214; } /* 46 / 56 */
 }
 
 /* ==========================================================

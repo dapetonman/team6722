@@ -8,10 +8,10 @@
   <link rel="icon" href="images/favicon.ico" />
 
   <!-- page styles (header.css first: fonts, tokens, bar, buttons) -->
-  <link rel="stylesheet" href="pages/css/header.css" />
+  <link rel="stylesheet" href="pages/css/header.css?v=2" />
   <link rel="preload" href="assets/font/ROBO.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/font/roboto.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="pages/css/index.css" />
+  <link rel="stylesheet" href="pages/css/index.css?v=5" />
   <!-- hero poster = the clip's first frame, so poster -> video has no visible jump -->
   <link rel="preload" as="image" href="images/hero-poster.webp" fetchpriority="high" />
 
@@ -175,8 +175,7 @@
 
 
     <!-- Calendar Prize Fundraiser: the Facebook box from the sponsor page, plus
-         the winners sheet (click-to-load, same system as the calendar; embeds.js).
-         the sheet has to stay shared as "anyone with the link can view" -->
+         the live winners board (winners.js, from the published Google Sheet) -->
     <section id="calendar-fundraiser">
       <hr />
       <h1>Calendar Prize Fundraiser</h1>
@@ -185,7 +184,7 @@
         <div class="fundraiser-pay fundraiser-fb">
           <span class="fb-tile"><img loading="lazy" decoding="async" src="images/social/facebook.svg" width="200" height="200" alt="Facebook logo" /></span>
           <div class="fundraiser-pay-text">
-            <h3>Watch the picks on Facebook</h3>
+            <h2 class="fundraiser-subhead">Watch the picks on Facebook</h2>
             <p>
               Each day from December 7 to 18, we pick a ticket number live on our
               Facebook page. Follow along there!
@@ -194,22 +193,16 @@
           </div>
         </div>
 
-        <!-- winners: the Google Sheet, loads only when the button is pressed -->
-        <div class="fundraiser-winners">
-          <h3>Winners</h3>
-          <div class="responsive-iframe-container">
-            <div class="deferred-embed deferred-embed--calendar deferred-embed--sheet"
-              data-src="https://docs.google.com/spreadsheets/d/1Cj9aFviDhCR3l2xqC48SLe9basriTxEreW_44DQAOzo/htmlembed?gid=0&single=true&chrome=false&widget=false&headers=false&range=A1:E13"
-              data-title="Calendar Prize Fundraiser winners" data-lock="spreadsheet">
-              <button class="embed-load" type="button">
-                <img class="embed-logo" src="images/led-logo.svg" width="405" height="351" alt="" />
-                <span class="embed-title">Winners</span>
-                <span class="embed-sub">All winning tickets and prizes</span>
-                <span class="btn embed-cta">Load winners</span>
-                <span class="embed-privacy">Loads from Google Sheets</span>
-              </button>
-            </div>
-          </div>
+        <!-- winners: built by winners.js from the published Google Sheet (CSV).
+             to update the site, just fill in the sheet: Ticket #, Winner and
+             Member Sold for that day. open pages re-check every 2 minutes.
+             the sheet must stay published to the web (File > Share > Publish).
+             if the data can't load, a short message shows instead. -->
+        <div class="fundraiser-winners winners"
+          data-csv="https://docs.google.com/spreadsheets/d/e/2PACX-1vT9vOlIOha3LaqnWjQ5EsdUzSzuJFsK5s06yBQfEj7bDHQNAxRWfGzalUyS6CB_RLxJBkHTMngPiFCn/pub?gid=0&amp;single=true&amp;output=csv">
+          <h2 class="winners-title">Winners</h2>
+          <p class="winners-status" aria-live="polite"></p>
+          <div class="winners-board" aria-busy="true"></div>
         </div>
       </div>
     </section>
@@ -382,22 +375,22 @@
           <ul class="carousel-track">
             <li>
               <a class="logo-tile" href="https://www.firstinspires.org/robotics/frc" target="_blank" rel="noopener">
-                <span class="logo-tile-art logo-tile-art--solo"><img src="images/competition/first-logo.webp" width="640" height="640" alt="FIRST Robotics Competition" decoding="async" /></span>
+                <span class="logo-tile-art logo-tile-art--solo"><picture class="pic-c"><source type="image/avif" srcset="images/competition/first-logo.avif" /><source type="image/webp" srcset="images/competition/first-logo.webp" /><img loading="lazy" src="images/competition/first-logo.png" width="640" height="640" alt="FIRST Robotics Competition" decoding="async" /></picture></span>
               </a>
             </li>
             <li>
               <a class="logo-tile" href="https://www.thebluealliance.com/team/6722" target="_blank" rel="noopener" aria-label="Season schedule: Team 6722 on The Blue Alliance">
-                <span class="logo-tile-art"><img src="images/competition/tba-logo.svg" width="112" height="112" alt="" decoding="async" /><span class="logo-tile-name">The Blue Alliance</span></span>
+                <span class="logo-tile-art"><img loading="lazy" src="images/competition/tba-logo.svg" width="112" height="112" alt="" decoding="async" /><span class="logo-tile-name">The Blue Alliance</span></span>
               </a>
             </li>
             <li>
               <a class="logo-tile" href="https://www.statbotics.io/team/6722" target="_blank" rel="noopener" aria-label="Team 6722 on Statbotics">
-                <span class="logo-tile-art"><img src="images/competition/statbotics-logo.webp" width="494" height="640" alt="" decoding="async" /><span class="logo-tile-name">Statbotics</span></span>
+                <span class="logo-tile-art"><picture class="pic-c"><source type="image/avif" srcset="images/competition/statbotics-logo.avif" /><source type="image/webp" srcset="images/competition/statbotics-logo.webp" /><img loading="lazy" src="images/competition/statbotics-logo.png" width="494" height="640" alt="" decoding="async" /></picture><span class="logo-tile-name">Statbotics</span></span>
               </a>
             </li>
             <li>
               <a class="logo-tile" href="https://www.chiefdelphi.com/" target="_blank" rel="noopener" aria-label="Chief Delphi forum">
-                <span class="logo-tile-art"><img src="images/competition/chiefdelphi-logo.svg" width="168" height="168" alt="" decoding="async" /><span class="logo-tile-name">Chief Delphi</span></span>
+                <span class="logo-tile-art"><img loading="lazy" src="images/competition/chiefdelphi-logo.svg" width="168" height="168" alt="" decoding="async" /><span class="logo-tile-name">Chief Delphi</span></span>
               </a>
             </li>
           </ul>
@@ -421,17 +414,17 @@
           <ul class="carousel-track">
             <li>
               <a class="logo-tile" href="https://www.alro.com/" target="_blank" rel="noopener" aria-label="Alro Steel (sponsor)">
-                <span class="logo-tile-art"><img loading="lazy" src="images/sponsors/ALRO.webp" width="447" height="447" alt="" decoding="async" /><span class="logo-tile-name">Alro Steel</span></span>
+                <span class="logo-tile-art"><picture class="pic-c"><source type="image/avif" srcset="images/sponsors/ALRO.avif" /><source type="image/webp" srcset="images/sponsors/ALRO.webp" /><img loading="lazy" src="images/sponsors/ALRO.png" width="447" height="447" alt="" decoding="async" /></picture><span class="logo-tile-name">Alro Steel</span></span>
               </a>
             </li>
             <li>
               <a class="logo-tile" href="https://wkths.pasco.k12.fl.us/" target="_blank" rel="noopener" aria-label="Ktech (sponsor)">
-                <span class="logo-tile-art"><img loading="lazy" src="images/sponsors/Ktech-optimized.webp" width="500" height="500" alt="" decoding="async" /><span class="logo-tile-name">Ktech</span></span>
+                <span class="logo-tile-art"><picture class="pic-c"><source type="image/avif" srcset="images/sponsors/Ktech-optimized.avif" /><source type="image/webp" srcset="images/sponsors/Ktech-optimized.webp" /><img loading="lazy" src="images/sponsors/Ktech.png" width="500" height="500" alt="" decoding="async" /></picture><span class="logo-tile-name">Ktech</span></span>
               </a>
             </li>
             <li>
               <a class="logo-tile" href="https://iesmissioncritical.com/" target="_blank" rel="noopener" aria-label="IES (sponsor)">
-                <span class="logo-tile-art"><img loading="lazy" src="images/sponsors/IES-optimized.webp" width="500" height="500" alt="" decoding="async" /><span class="logo-tile-name">IES</span></span>
+                <span class="logo-tile-art"><picture class="pic-c"><source type="image/avif" srcset="images/sponsors/IES-optimized.avif" /><source type="image/webp" srcset="images/sponsors/IES-optimized.webp" /><img loading="lazy" src="images/sponsors/IES.png" width="500" height="500" alt="" decoding="async" /></picture><span class="logo-tile-name">IES</span></span>
               </a>
             </li>
             <li>
@@ -441,7 +434,7 @@
             </li>
             <li>
               <a class="logo-tile" href="https://www.pascoeducationfoundation.org/" target="_blank" rel="noopener" aria-label="Pasco Education Foundation (sponsor)">
-                <span class="logo-tile-art"><img loading="lazy" src="images/sponsors/PascoEDU-New.webp" width="600" height="336" alt="" decoding="async" /><span class="logo-tile-name">Pasco Education Foundation</span></span>
+                <span class="logo-tile-art"><picture class="pic-c"><source type="image/avif" srcset="images/sponsors/PascoEDU-New.avif" /><source type="image/webp" srcset="images/sponsors/PascoEDU-New.webp" /><img loading="lazy" src="images/sponsors/PascoEDU-New.png" width="600" height="336" alt="" decoding="async" /></picture><span class="logo-tile-name">Pasco Education Foundation</span></span>
               </a>
             </li>
             <li>
@@ -451,12 +444,12 @@
             </li>
             <li>
               <a class="logo-tile" href="https://thepartyalchemist.com/" target="_blank" rel="noopener" aria-label="The Party Alchemist (sponsor)">
-                <span class="logo-tile-art"><img loading="lazy" src="images/sponsors/ThePartyAlc.webp" width="262" height="225" alt="" decoding="async" /><span class="logo-tile-name">The Party Alchemist</span></span>
+                <span class="logo-tile-art"><picture class="pic-c"><source type="image/avif" srcset="images/sponsors/ThePartyAlc.avif" /><source type="image/webp" srcset="images/sponsors/ThePartyAlc.webp" /><img loading="lazy" src="images/sponsors/ThePartyAlc.png" width="262" height="225" alt="" decoding="async" /></picture><span class="logo-tile-name">The Party Alchemist</span></span>
               </a>
             </li>
             <li>
               <a class="logo-tile" href="https://bama-fl.org/" target="_blank" rel="noopener" aria-label="BAMA (sponsor)">
-                <span class="logo-tile-art"><img loading="lazy" src="images/sponsors/BAMA.webp" width="300" height="172" alt="" decoding="async" /><span class="logo-tile-name">BAMA</span></span>
+                <span class="logo-tile-art"><picture class="pic-c"><source type="image/avif" srcset="images/sponsors/BAMA.avif" /><source type="image/webp" srcset="images/sponsors/BAMA.webp" /><img loading="lazy" src="images/sponsors/BAMA.jpg" width="300" height="172" alt="" decoding="async" /></picture><span class="logo-tile-name">BAMA</span></span>
               </a>
             </li>
             <li>
@@ -476,7 +469,7 @@
             </li>
             <li>
               <a class="logo-tile" href="https://mec1st.com/" target="_blank" rel="noopener" aria-label="MEC Manufacturing (sponsor)">
-                <span class="logo-tile-art"><img loading="lazy" src="images/sponsors/MEC.webp" width="139" height="144" alt="" decoding="async" /><span class="logo-tile-name">MEC Manufacturing</span></span>
+                <span class="logo-tile-art"><picture class="pic-c"><source type="image/avif" srcset="images/sponsors/MEC.avif" /><source type="image/webp" srcset="images/sponsors/MEC.webp" /><img loading="lazy" src="images/sponsors/MEC.png" width="139" height="144" alt="" decoding="async" /></picture><span class="logo-tile-name">MEC Manufacturing</span></span>
               </a>
             </li>
           </ul>
@@ -509,9 +502,10 @@
   </main>
 
   <!-- shared bar (marquee, logo, nav, socials) -->
-  <script src="header.js?v=22"></script>
+  <script src="header.js?v=26"></script>
   <script src="footer.js?v=2"></script>
   <script src="embeds.js?v=1"></script>
-  <script src="home.js?v=17"></script>
+  <script src="home.js?v=20"></script>
+  <script src="winners.js?v=1"></script>
 </body>
 </html>

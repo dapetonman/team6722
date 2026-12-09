@@ -82,12 +82,14 @@ main h2,
   max-width: none;
   height: calc(100% + 80px);
   object-fit: cover;
-  filter: blur(28px) saturate(1.2) brightness(0.45);
+  /* no live filter: the *-bg.jpg files are already blurred, saturated and
+     darkened (made from the photo at blur 28px, saturate 1.2, brightness
+     0.45), so the GPU just stretches a 96px image */
 }
 
-.robots-hero picture { position: relative; display: block; }
+.robots-hero picture:not(.pic-c) { position: relative; display: block; }
 
-.robots-hero picture img {
+.robots-hero picture:not(.pic-c) img {
   display: block;
   width: 100%;
   height: auto;
@@ -98,7 +100,7 @@ main h2,
 
 @media (max-width: 760px) {
   .robots-hero { grid-template-columns: minmax(0, 1fr); }
-  .robots-hero picture { width: min(100%, 420px); margin: 0 auto; }
+  .robots-hero picture:not(.pic-c) { width: min(100%, 420px); margin: 0 auto; }
 }
 
 /* robot grid, same card pattern as the team page, stealing because i am NOT REDOING IT. */
