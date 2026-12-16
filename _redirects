@@ -1,0 +1,3 @@
+# the Media page became the Blog: old links and bookmarks go to the blog
+/pages/media.html /pages/blog.html 301
+/pages/media /pages/blog 301

@@ -21,7 +21,7 @@
   "use strict";
 
   var box = document.querySelector(".winners[data-csv]");
-  if (!box || !window.fetch) return; // old browser: the sheet link stays
+  if (!box || !window.fetch || !window.ledSheet) return;
 
   var CSV_URL = box.getAttribute("data-csv");
   var REFRESH_MS = 2 * 60 * 1000;
@@ -34,38 +34,13 @@
   var loading = false;
   var started = false; // true once the section has come near the screen
 
-  /* ---------- CSV parsing (handles quotes, commas in quotes, CRLF) ---------- */
-  function parseCsv(text) {
-    var rows = [], row = [], field = "", i = 0, q = false, c;
-    text = text.replace(/^﻿/, "");
-    for (; i < text.length; i++) {
-      c = text[i];
-      if (q) {
-        if (c === '"') {
-          if (text[i + 1] === '"') { field += '"'; i++; }
-          else q = false;
-        } else field += c;
-      } else if (c === '"') q = true;
-      else if (c === ",") { row.push(field); field = ""; }
-      else if (c === "\n" || c === "\r") {
-        if (c === "\r" && text[i + 1] === "\n") i++;
-        row.push(field); rows.push(row); row = []; field = "";
-      } else field += c;
-    }
-    if (field !== "" || row.length) { row.push(field); rows.push(row); }
-    return rows;
-  }
+  // CSV parsing and column finding live in csv.js (shared with the blog)
+  var parseCsv = window.ledSheet.parse;
 
   // which column is which, from the header row
   function findColumns(header) {
-    var cols = { day: -1, prize: -1, ticket: -1, winner: -1, seller: -1 };
-    header.forEach(function (h, i) {
-      h = h.trim().toLowerCase();
-      if (cols.day < 0 && /day/.test(h)) cols.day = i;
-      else if (cols.prize < 0 && /prize/.test(h)) cols.prize = i;
-      else if (cols.ticket < 0 && /ticket/.test(h)) cols.ticket = i;
-      else if (cols.winner < 0 && /winner/.test(h)) cols.winner = i;
-      else if (cols.seller < 0 && /member|sold|seller/.test(h)) cols.seller = i;
+    var cols = window.ledSheet.columns(header, {
+      day: /day/, prize: /prize/, ticket: /ticket/, winner: /winner/, seller: /member|sold|seller/
     });
     // fall back to the sheet's normal order for anything not found
     ["day", "prize", "ticket", "winner", "seller"].forEach(function (k, i) {

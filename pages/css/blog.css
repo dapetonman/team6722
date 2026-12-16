@@ -1,0 +1,77 @@
+/* ==========================================================
+   BLOG (pages/blog.html). posts are built by blog.js from the blog sheet.
+   each post is a .card (panel + border from header.css) in one centered,
+   easy-to-read column.
+   ========================================================== */
+
+.home-page p.blog-intro { color: var(--muted); text-align: center; max-width: none; }
+
+.blog {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.home-page .blog-status {
+  margin: 1.5rem 0 0;
+  text-align: center;
+  color: var(--muted);
+  max-width: none;
+}
+.home-page .blog-status:empty { display: none; }
+
+/* a post */
+.blog-post { border-left: 4px solid var(--green); }
+
+.blog-date {
+  display: block;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.home-page .blog-title {
+  margin: 0.3rem 0 0;
+  font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.6rem);
+  line-height: 1.2;
+  color: var(--green);
+  overflow-wrap: anywhere;
+}
+
+.blog-body { margin-top: 0.7rem; }
+.home-page .blog-body p {
+  margin: 0;
+  max-width: none;
+  overflow-wrap: anywhere; /* long links can't push the card wider than the screen */
+}
+.home-page .blog-body p + p,
+.home-page .blog-body p + ul,
+.home-page .blog-body ul + p,
+.home-page .blog-body ul + ul { margin-top: 0.8rem; }
+.home-page .blog-body ul {
+  margin: 0;
+  padding-left: 1.3rem;
+  font-family: var(--font-body);
+}
+.home-page .blog-body li { overflow-wrap: anywhere; }
+.home-page .blog-body li + li { margin-top: 0.25rem; }
+
+.home-page .blog-by {
+  margin: 1rem 0 0;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.85rem;
+  color: var(--muted);
+  max-width: none;
+}
+
+/* the post a link pointed to: green ring so it's easy to spot */
+.blog-post:target { outline: 2px solid var(--green); outline-offset: 3px; }
+.blog-post:focus { outline: 2px solid var(--green); outline-offset: 3px; }
+
+.home-page .blog-more-row { margin: 1.5rem 0 0; text-align: center; max-width: none; }
+/* .btn sets its own display, which would beat the hidden attribute */
+.blog-more[hidden] { display: none; }

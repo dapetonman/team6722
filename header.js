@@ -129,7 +129,7 @@
     '<ul class="dropdown" id="robots-dropdown">' +
     robotItems +
     "</ul></li>" +
-    '<li><a href="' + base + 'pages/media.html" data-nav="media">Media</a></li>' +
+    '<li><a href="' + base + 'pages/blog.html" data-nav="blog">Blog</a></li>' +
     '<li><a href="' + base + 'pages/branding.html" data-nav="branding">Branding</a></li>' +
     '<li><a class="nav-cta" href="' + base + 'pages/sponsorship.html" data-nav="sponsorship">Sponsor</a></li>' +
     "</ul>" +
